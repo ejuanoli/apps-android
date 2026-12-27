@@ -466,6 +466,77 @@ body[data-v="itens"] #today,body[data-v="explorar"] #today,body[data-v="perfil"]
 .upd-box .bar{margin:10px 0 4px}
 .upd-notas{font-size:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;margin:8px 0 12px;line-height:1.45}
 .lbanner.upd{border-color:var(--ac);background:var(--ac-dim)}
+
+/* ================= acabamento visual v2 (cores sólidas) ================= */
+:root{--r1:14px;--r2:20px;--sh2:0 1px 0 rgba(255,255,255,.03) inset,0 6px 18px -10px rgba(0,0,0,.55)}
+:root:not([data-theme="dark"]){--sh2:0 1px 0 rgba(255,255,255,.6) inset,0 6px 16px -10px rgba(16,40,80,.28)}
+body{font-feature-settings:'tnum' 1,'cv11' 1;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+/* cabeçalho: nome da marca mais firme e botões de ícone mais definidos */
+.hd{padding-bottom:12px}
+.hd-logo{font-size:clamp(18px,5.6vw,22px);letter-spacing:.07em}
+.hd .ib{background:var(--surf);box-shadow:var(--sh2)}
+.ib{box-shadow:var(--sh2)}
+.ib.gh{box-shadow:none}
+.ib:active{transform:scale(.9)}
+.ib.pri{box-shadow:0 8px 18px -8px var(--ac)}
+/* hoje e totais */
+.today{border-radius:var(--r2);padding:22px 20px;box-shadow:var(--sh2)}
+.eye{letter-spacing:.16em}
+.today-main{letter-spacing:.01em}
+.tot div,.tiles div{border-radius:var(--r2);padding:14px 6px;box-shadow:var(--sh2)}
+.tot b{font-size:26px;letter-spacing:.01em}
+.tot span,.tiles span{display:block;margin-top:2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-family:'Barlow Condensed',sans-serif;font-weight:700}
+.cmp{border-radius:var(--r2);padding:16px;box-shadow:var(--sh2)}
+.cmp .bar{height:9px;border-radius:9px}
+.lbanner{border-radius:var(--r2);padding:14px 16px;box-shadow:var(--sh2)}
+.lb-t{font-size:14px}
+/* cartões de conta: faixa de cor da conta e profundidade */
+.acc{border-radius:var(--r2);padding:16px;box-shadow:var(--sh2),inset 4px 0 0 var(--avc,var(--border));transition:transform .12s,box-shadow .2s}
+.acc-user{font-size:16px;letter-spacing:.01em}
+.acc-vb b{font-size:32px;letter-spacing:.01em}
+.cells{gap:8px}
+.cells div{border-radius:12px;padding:9px 4px}
+.cells span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-family:'Barlow Condensed',sans-serif;font-weight:700}
+.cells b{font-size:16px}
+.meta{border-radius:14px;padding:12px}
+.bar{height:6px}
+.badge{padding:3px 10px;letter-spacing:.07em}
+.addtile{border-radius:var(--r2);height:68px;border-width:2px}
+.lst-h b{font-size:14px}
+/* abas inferiores: indicador e rótulos nítidos */
+.tabs{padding-top:6px;box-shadow:0 -10px 24px -14px rgba(0,0,0,.5)}
+.vt{position:relative;border-radius:16px;padding:8px 0 7px;transition:background .2s,color .2s}
+.vt.active{background:var(--ac-dim)}
+.vt.active::before{content:'';position:absolute;top:-7px;left:30%;right:30%;height:3px;border-radius:0 0 4px 4px;background:var(--ac)}
+/* modais */
+.mbox{border-radius:28px 28px 0 0;padding-top:30px}
+.mbox::before{width:44px;height:5px;margin-left:-22px;top:10px}
+.m-title{font-size:21px;letter-spacing:.06em}
+.m-sub{font-size:13px}
+.mclose{background:var(--surf2);transition:transform .12s}
+.mclose:active{transform:scale(.88)}
+.field input,.field textarea,.minp{border-radius:14px}
+.nrow{border-radius:var(--r2);padding:14px 16px;box-shadow:var(--sh2);transition:background .15s,transform .12s}
+.nrow:active{transform:scale(.99)}
+.nico{border-radius:14px}
+.sec-t{margin-top:24px}
+.tb{border-radius:16px;min-height:52px;font-weight:700}
+.tb.pri{box-shadow:0 10px 22px -10px var(--ac)}
+.seg3{border-radius:16px}
+.seg3 button{font-weight:700;transition:background .2s,color .2s}
+.pk{border-radius:16px;height:48px}
+.search input{height:48px;border-radius:16px}
+.sc,.ci{box-shadow:var(--sh2)}
+.sc{border-radius:20px}
+.ci{border-radius:16px}
+.empty{padding:40px 0}
+.empty::before{content:'';display:block;width:44px;height:44px;margin:0 auto 14px;border-radius:50%;background:var(--surf2);border:1px solid var(--border)}
+.toast{border-radius:16px;box-shadow:0 14px 30px -12px rgba(0,0,0,.6)}
+/* transições suaves entre telas */
+#grid{animation:entra .25s ease-out}
+@keyframes entra{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body data-v="contas">
@@ -994,7 +1065,7 @@ function renderContas(){
       var lj=lojaDe(r.m.nome);if(lj)det+=' · à venda hoje por '+n(lj.preco);
       return '<div class="meta"><div class="meta-top"><b>'+esc(r.m.nome||'Skin')+' · '+n(r.preco)+'</b><span class="badge '+st[0]+'">'+st[1]+'</span></div><small>Sai em '+fmtData(r.m.data)+(r.dd!=null&&r.dd>=0?' ('+r.dd+' dias)':'')+' · '+det+'</small>'+(r.st==='saiu'?'':'<div class="bar"><i style="width:'+pct+'%"></i></div>')+'</div>';
     }).join('');
-    h+='<div class="acc" data-id="'+c.id+'" onclick="abrirAj('+c.id+')"><div class="acc-row">'+avatarConta(c)+'<div class="acc-head"><div class="acc-user"><span class="un">'+esc(c.user)+'</span><span class="badge '+(entrou(c.id)?'ok':'no')+'">'+(entrou(c.id)?'logou':'não logou')+'</span>'+misBadge(c)+'</div><div class="acc-r2"><div class="acc-mail">'+(c.tag?'<span class="badge tg">'+esc(c.tag)+'</span> ':'')+esc(c.mail)+'</div><div class="acc-vb"><b>'+GEM+n(total)+'</b></div></div></div></div>'
+    h+='<div class="acc" data-id="'+c.id+'" style="--avc:'+corConta(c)+'" onclick="abrirAj('+c.id+')"><div class="acc-row">'+avatarConta(c)+'<div class="acc-head"><div class="acc-user"><span class="un">'+esc(c.user)+'</span><span class="badge '+(entrou(c.id)?'ok':'no')+'">'+(entrou(c.id)?'logou':'não logou')+'</span>'+misBadge(c)+'</div><div class="acc-r2"><div class="acc-mail">'+(c.tag?'<span class="badge tg">'+esc(c.tag)+'</span> ':'')+esc(c.mail)+'</div><div class="acc-vb"><b>'+GEM+n(total)+'</b></div></div></div></div>'
       +'<div class="cells"><div><span>Previsão</span><b>'+GEM+n(previsaoTotal(c))+'</b></div><div><span>Dias</span><b>'+(dd==null?'—':dd)+'</b></div></div>'
       +(c.obs?'<div class="obs">'+I('note',14)+'<span>'+esc(c.obs)+'</span></div>':'')
       +(metas?'<div class="metas">'+metas+'</div>':'')
