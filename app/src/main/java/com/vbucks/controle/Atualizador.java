@@ -22,8 +22,9 @@ import java.net.URL;
  * O Android só instala se o APK tiver a mesma assinatura do app instalado, então um arquivo de outra origem é recusado.
  */
 public class Atualizador {
-    static final String REPO = "ejuanoli/vbucks_monitor_android";
-    static final String API = "https://api.github.com/repos/" + REPO + "/releases/latest";
+    static final String REPO = "ejuanoli/apps-android";
+    // O repositório reúne mais de um app: as releases do V-Bucks têm tag "v1.2.0" e as dos outros apps têm prefixo ("ponto-v1.0.0").
+    static final String API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
     static final String PREFIXO_DOWNLOAD = "https://github.com/" + REPO + "/releases/download/";
 
     private static JSONObject estado = novo("inicio", "");
@@ -101,8 +102,17 @@ public class Atualizador {
                 int n, total = 0;
                 while ((n = in.read(b)) > 0 && total < 2000000) { out.write(b, 0, n); total += n; }
                 in.close();
-                JSONObject r = new JSONObject(out.toString("UTF-8"));
-                String tag = r.optString("tag_name", "");
+                JSONArray lista = new JSONArray(out.toString("UTF-8"));
+                // a mais nova (maior versão) entre as releases deste app: tag só com número, com ou sem "v"
+                JSONObject r = new JSONObject();
+                String tag = "";
+                for (int k = 0; k < lista.length(); k++) {
+                    JSONObject x = lista.optJSONObject(k);
+                    if (x == null || x.optBoolean("draft") || x.optBoolean("prerelease")) continue;
+                    String t = x.optString("tag_name", "");
+                    if (!t.matches("^[vV]?\\d+(\\.\\d+)*$")) continue;
+                    if (tag.isEmpty() || comparar(t, tag) > 0) { tag = t; r = x; }
+                }
                 String atual = versaoAtual(c);
                 Alarms.prefs(c).edit().putLong("updVerificadoEm", System.currentTimeMillis()).apply();
                 put("nova", limpa(tag));

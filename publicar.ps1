@@ -25,7 +25,7 @@ if (Get-Command gh -ErrorAction SilentlyContinue) {
 } else {
     Write-Host ""
     Write-Host "gh não encontrado. Crie a release manualmente:"
-    Write-Host "  1. Abra https://github.com/ejuanoli/vbucks_monitor_android/releases/new"
-    Write-Host "  2. Tag: $tag  |  Título: V-Bucks Monitor $versao"
+    Write-Host "  1. Abra https://github.com/ejuanoli/apps-android/releases/new"
+    Write-Host "  2. Tag: $tag (só o número, sem prefixo)  |  Título: V-Bucks Monitor $versao"
     Write-Host "  3. Anexe $apk e publique."
 }

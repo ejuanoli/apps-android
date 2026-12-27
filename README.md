@@ -17,7 +17,7 @@ Tudo fica **só no aparelho**: contas, observações, objetivos, coleção e sen
 
 ## Instalar
 
-1. Abra a página de [Releases](../../releases/latest) e baixe o arquivo `.apk`.
+1. Abra a página de [Releases](https://github.com/ejuanoli/apps-android/releases) e baixe o `.apk` da versão mais nova do V-Bucks Monitor (tags `v1.2.0`, sem prefixo).
 2. Instale no Android (permita instalar de fontes desconhecidas para o navegador/gerenciador de arquivos, se o Android pedir).
 3. Nas próximas versões, use **Perfil › Aplicativo › Verificar atualizações**.
 
