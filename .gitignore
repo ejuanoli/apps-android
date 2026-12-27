@@ -1,0 +1,15 @@
+# Build e Gradle
+.gradle/
+build/
+app/build/
+.kotlin/
+*.apk
+dist/
+
+# Local (caminhos da máquina e chaves nunca vão para o repositório)
+local.properties
+*.jks
+*.keystore
+.idea/
+*.iml
+.DS_Store
