@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "Ponto Alarme",
+    "slug": "ponto-alarme",
+    "version": "1.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "pontoalarme",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "com.pontoalarme.app",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.pontoalarme.app",
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "backgroundColor": "#121214",
+        "foregroundImage": "./assets/adaptive-icon.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "backgroundColor": "#121214",
+          "imageWidth": 200
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      "./plugins/with-short-cxx",
+      "./plugins/with-lockscreen"
+    ],
+    "description": "Alarme para bater o ponto: entrada, saída e refeição, mesmo no silencioso."
+  }
+}
