@@ -20,6 +20,10 @@ Pode rodar de novo sem problema. Enquanto o SQL não for executado, o app e o si
 - Depois de **5 senhas erradas** a conta trava por 10 minutos.
 - Trocar a senha pelo app (Perfil › Conta na nuvem › Trocar a senha) desconecta os outros aparelhos.
 
+## Sincronização em tempo real
+
+Com o app (ou o site) aberto, ele pergunta ao banco a cada ~4 segundos só as versões dos documentos (função `vbm_versoes`, bem leve). Se mudou algo em outro aparelho, sincroniza na hora, então o que você altera no site aparece no celular em poucos segundos, e vice-versa. As alterações locais são enviadas em menos de 1 segundo. Se a função `vbm_versoes` ainda não existir no seu Supabase, rode o `vbm_auth.sql` de novo.
+
 ## Atribuir usuário e e-mail
 
 No app (Perfil › Conta na nuvem › Atribuir usuário / e-mail) ou no site (menu do seu nome › Atribuir usuário / e-mail) dá para definir o usuário e o e-mail da conta. Exige a senha atual e não deixa repetir um nome ou e-mail que outra pessoa usa. Contas criadas antes só com e-mail passam a ter esse e-mail cadastrado e podem ganhar um usuário.

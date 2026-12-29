@@ -462,6 +462,15 @@ body[data-v="itens"] #today,body[data-v="explorar"] #today,body[data-v="perfil"]
 .hm{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;font-size:12px;border-top:1px solid var(--border)}
 .hm b{font-variant-numeric:tabular-nums}.hm b.p{color:var(--ok)}.hm b.n{color:var(--no)}
 .hm span{color:var(--muted);text-align:right}
+.updc{background:var(--surf);border:1px solid var(--line,rgba(127,127,127,.2));border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.updc.novo{border-color:var(--ac)}.updc.ok{border-color:var(--ok,#22c55e)}.updc.err{border-color:var(--no)}
+.updc-h{display:flex;align-items:center;gap:12px}
+.updc-i{width:44px;height:44px;border-radius:50%;background:var(--ac-dim);color:var(--ac);display:flex;align-items:center;justify-content:center;flex:none}
+.updc.ok .updc-i{background:rgba(34,197,94,.15);color:var(--ok,#22c55e)}.updc.err .updc-i{background:rgba(229,72,77,.15);color:var(--no)}
+.updc-t{display:flex;flex-direction:column;gap:2px;min-width:0}.updc-t b{font-size:15px}.updc-t span{font-size:12px;color:var(--muted);line-height:1.4}
+.updc-i.spin svg,.updc-b.spin svg{animation:spin .8s linear infinite}
+.updc-b{width:100%;justify-content:center}.updc-b:disabled{opacity:.7}
+.updc .upd-notas{margin:0}.updc .bar{margin:2px 0}
 .upd-box{background:var(--surf);border:1px solid var(--ac);border-radius:16px;padding:14px;margin-top:8px}
 .upd-box .bar{margin:10px 0 4px}
 .upd-notas{font-size:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;margin:8px 0 12px;line-height:1.45}
@@ -549,7 +558,6 @@ body{font-feature-settings:'tnum' 1,'cv11' 1;-webkit-font-smoothing:antialiased;
 body.web .so-app{display:none!important}
 #nvBody .tiles div{min-width:0}
 #nvBody .tiles b{font-size:14px!important;overflow-wrap:anywhere;line-height:1.25}
-body:not([data-v="contas"]) #updWrap{display:none}
 body.sem-login #app,body.sem-login .tabs,body.sem-login #bLogin{visibility:hidden}
 #mNuvem.gate{background:var(--bg);align-items:center;padding:0 16px;-webkit-backdrop-filter:none;backdrop-filter:none}
 #mNuvem.gate .mbox{border-radius:24px;max-width:420px;margin:0 auto;border:1px solid var(--border)}
@@ -572,7 +580,6 @@ body.sem-login #app,body.sem-login .tabs,body.sem-login #bLogin{visibility:hidde
 
 <div class="today wait" id="today"></div>
 <div id="grid"></div>
-<div class="so-app" id="updWrap" style="margin-top:14px"><button class="tb" style="width:100%" onclick="updManual()" id="btnUpd"></button></div>
 <div class="ft"><span id="lastUp">—</span><button class="ib gh sm" data-i="database" data-s="18" aria-label="Backup" title="Backup" onclick="abrirBackup()"></button></div>
 
 <button class="ib fab" id="bLogin" data-i="check-circle" data-s="28" aria-label="Login diário" title="Login diário" onclick="abrirLogin()"><span class="dot" id="dLogin" hidden>0</span></button>
@@ -581,8 +588,6 @@ body.sem-login #app,body.sem-login .tabs,body.sem-login #bLogin{visibility:hidde
 </div>
 <nav class="tabs">
   <button class="vt active" data-v="contas"><i data-i="user" data-s="22"></i>Contas</button>
-  <button class="vt" data-v="loja"><i data-i="bag" data-s="22"></i>Loja</button>
-  <button class="vt" data-v="itens"><i data-i="grid" data-s="22"></i>Itens</button>
   <button class="vt" data-v="missoes"><i data-i="shield" data-s="22"></i>Missões</button>
   <button class="vt" data-v="perfil"><i data-i="id" data-s="22"></i>Perfil</button>
 </nav>
@@ -735,13 +740,6 @@ body.sem-login #app,body.sem-login .tabs,body.sem-login #bLogin{visibility:hidde
   <button class="mclose" data-i="x" data-s="18" aria-label="Fechar" onclick="fechar()"></button>
   <div class="gate-logo" id="nvLogo" hidden><img src="vb.png" alt="">V-Bucks <span>Monitor</span></div>
   <div id="nvBody"></div>
-</div></div>
-
-<!-- Atualização do app -->
-<div class="mbg" id="mUpd"><div class="mbox">
-  <button class="mclose" data-i="x" data-s="18" aria-label="Fechar" onclick="fechar()"></button>
-  <div class="m-title">Atualização do app</div><div class="m-sub" id="updSub"></div>
-  <div id="mUpdBody"></div>
 </div></div>
 
 <!-- Backup -->
@@ -1102,7 +1100,7 @@ function renderContas(){
       var lj=lojaDe(r.m.nome);if(lj)det+=' · à venda hoje por '+n(lj.preco);
       return '<div class="meta"><div class="meta-top"><b>'+esc(r.m.nome||'Skin')+' · '+n(r.preco)+'</b><span class="badge '+st[0]+'">'+st[1]+'</span></div><small>Sai em '+fmtData(r.m.data)+(r.dd!=null&&r.dd>=0?' ('+r.dd+' dias)':'')+' · '+det+'</small>'+(r.st==='saiu'?'':'<div class="bar"><i style="width:'+pct+'%"></i></div>')+'</div>';
     }).join('');
-    h+='<div class="acc" data-id="'+c.id+'" style="--avc:'+corConta(c)+'" onclick="abrirAj('+c.id+')"><div class="acc-row">'+avatarConta(c)+'<div class="acc-head"><div class="acc-user"><span class="un">'+esc(c.user)+'</span><span class="badge '+(entrou(c.id)?'ok':'no')+'">'+(entrou(c.id)?'logou':'não logou')+'</span>'+misBadge(c)+'</div><div class="acc-r2"><div class="acc-mail">'+(c.tag?'<span class="badge tg">'+esc(c.tag)+'</span> ':'')+esc(c.mail)+'</div><div class="acc-vb"><b>'+GEM+n(total)+'</b></div></div></div></div>'
+    h+='<div class="acc" data-id="'+c.id+'" style="--avc:'+corConta(c)+'" onclick="abrirAj('+c.id+')"><div class="acc-row">'+avatarConta(c)+'<div class="acc-head"><div class="acc-user"><span class="un">'+esc(c.user)+'</span><span class="badge '+(entrou(c.id)?'ok':'no')+'">'+(entrou(c.id)?'Entrei':'Pendente')+'</span>'+misBadge(c)+'</div><div class="acc-r2"><div class="acc-mail">'+(c.tag?'<span class="badge tg">'+esc(c.tag)+'</span> ':'')+esc(c.mail)+'</div><div class="acc-vb"><b>'+GEM+n(total)+'</b></div></div></div></div>'
       +'<div class="cells"><div><span>Previsão</span><b>'+GEM+n(previsaoTotal(c))+'</b></div><div><span>Dias</span><b>'+(dd==null?'—':dd)+'</b></div></div>'
       +(c.obs?'<div class="obs">'+I('note',14)+'<span>'+esc(c.obs)+'</span></div>':'')
       +(metas?'<div class="metas">'+metas+'</div>':'')
@@ -2132,7 +2130,7 @@ function renderPerfil(){
   var total=Object.keys(sinc).filter(function(id){return !raika.negado[id]}).length;Object.keys(tenho).forEach(function(id){if(!sinc[id])total++});
   var skins='—';
   if(cat)skins=n(cat.itens.filter(function(it){return it.k==='skin'&&temId(it.i)}).length);
-  setHtml($('pfTiles'),'<div class="tiles t3"><div><b>'+n(total)+'</b><span>Itens que tenho</span></div><div><b>'+skins+'</b><span>Skins que tenho</span></div><div><b>'+n(Object.keys(quero).length)+'</b><span>Desejos</span></div></div>');
+  setHtml($('pfTiles'),'');if(0)setHtml($('pfTiles'),'<div class="tiles t3"><div><b>'+n(total)+'</b><span>Itens que tenho</span></div><div><b>'+skins+'</b><span>Skins que tenho</span></div><div><b>'+n(Object.keys(quero).length)+'</b><span>Desejos</span></div></div>');
   rkRender();renderNuvemCard();
   /* imagens geradas pelo Raika */
   var ims=(raika.imagens||[]).map(function(x){var d=rkImg(x.categoria);return '<figure>'+(d?'<img src="'+d+'" alt="">':'<div class="empty">Carregando imagem...</div>')+'<figcaption>'+esc(ROT_IMG[x.categoria]||x.categoria)+'<button class="ib sm gh" aria-label="Baixar imagem" title="Baixar imagem" onclick="baixarImg(\''+x.categoria+'\')">'+I('download',17)+'</button></figcaption></figure>'}).join('');
@@ -2277,38 +2275,36 @@ function updAcao(){
 }
 var updAuto=false;
 /** Abre a janela de atualização e já procura uma versão nova. */
-function updManual(){
-  if(!A||!A.atualizacaoVerificar){toast('Disponível no app instalado');return}
-  var e=updEstado();
-  abrir('mUpd');
-  if(e.fase==='disponivel'||e.fase==='baixando'||e.fase==='pronto'||e.fase==='permissao'||e.fase==='instalando'){renderUpd();return}
-  updVerificar();
-}
+function updManual(){irTab('perfil')}
 function renderUpd(){
-  var v0=A&&A.versaoApp?A.versaoApp():'';
-  if($('btnUpd'))$('btnUpd').innerHTML=I('refresh',18)+'Procurar atualização'+(v0?' · versão '+esc(v0):'');
-  if($('updSub'))$('updSub').textContent=v0?'Versão instalada: '+v0+'. Ao achar uma nova, o app baixa e abre o instalador do Android.':'';
-  var el=$('pfUpd'),el2=$('mUpdBody');if(!el&&!el2)return;
-  var e=updEstado(),v=A&&A.versaoApp?A.versaoApp():'—',h='',f=e.fase;
-  var linha=function(ico,t,s,acao,cls){return '<div class="nrow'+(cls?' '+cls:'')+'"'+(acao?' onclick="'+acao+'"':'')+'><div class="nico">'+I(ico,20)+'</div><div class="ntxt"><div class="nt">'+t+'</div><div class="ns">'+s+'</div></div>'+(acao?'<span class="lb-go">'+I('chevron',18)+'</span>':'')+'</div>'};
-  if(f==='disponivel'||f==='baixando'||f==='pronto'||f==='permissao'||f==='instalando'||(f==='erro'&&e.nova&&e.nova!==v)){
-    var pct=e.tam?Math.min(100,Math.round((e.baixado||0)/e.tam*100)):0;
-    h+='<div class="upd-box"><div class="nt" style="font-size:15px;font-weight:700">Nova versão '+esc(e.nova||'')+'</div><div class="ns">Você está na '+esc(v)+(e.tam?' · '+mb(e.tam):'')+'</div>'
-      +(e.notas?'<div class="upd-notas">'+esc(String(e.notas).slice(0,900))+'</div>':'')
-      +(f==='baixando'?'<div class="bar"><i style="width:'+pct+'%"></i></div><div class="ns">Baixando... '+(e.baixado?mb(e.baixado):'')+(e.tam?' de '+mb(e.tam):'')+'</div>'
-        :f==='erro'?'<div class="ns" style="color:var(--no);margin-bottom:10px">'+esc(e.msg||'')+'</div><button class="tb pri" style="width:100%" onclick="A.atualizacaoVerificar();updVigia();renderUpd()">'+I('refresh',18)+'Tentar de novo</button>'
-        :f==='permissao'?'<div class="ns" style="margin-bottom:10px">'+esc(e.msg||'')+'</div><button class="tb pri" style="width:100%" onclick="updAcao()">'+I('check',18)+'Já permiti, instalar</button>'
-        :f==='instalando'?'<div class="ns" style="margin-bottom:10px">'+esc(e.msg||'')+'</div><button class="tb pri" style="width:100%" onclick="updAcao()">'+I('download',18)+'Abrir o instalador de novo</button>'
-        :'<button class="tb pri" style="width:100%" onclick="updAcao()">'+I('download',18)+(f==='pronto'?'Instalar agora':'Baixar e instalar')+'</button>')
-      +'</div>';
+  var el=$('pfUpd');if(!el)return;
+  var e=updEstado(),v=A&&A.versaoApp?A.versaoApp():'—',f=e.fase,pct=e.tam?Math.min(100,Math.round((e.baixado||0)/e.tam*100)):0;
+  var novo=f==='disponivel'||f==='baixando'||f==='pronto'||f==='permissao'||f==='instalando'||(f==='erro'&&e.nova&&e.nova!==v);
+  var ico='refresh',spin=false,cls='',tit,sub,corpo='',btn='',off=false;
+  var B=function(ic,t,acao,sp){return '<button class="tb pri updc-b'+(sp?' spin':'')+'"'+(acao?' onclick="'+acao+'"':' disabled')+'>'+I(ic,18)+t+'</button>'};
+  if(novo){
+    cls=' novo';ico='download';
+    tit='Nova versão '+esc(e.nova||'')+' disponível';sub='Você está na '+esc(v)+(e.tam?' · '+mb(e.tam):'');
+    if(e.notas)corpo+='<div class="upd-notas">'+esc(String(e.notas).slice(0,900))+'</div>';
+    if(f==='baixando'){spin=true;corpo+='<div class="bar"><i style="width:'+pct+'%"></i></div><div class="ns">Baixando… '+(e.baixado?mb(e.baixado):'')+(e.tam?' de '+mb(e.tam):'')+'</div>';btn=B('refresh','Baixando… '+pct+'%','',true)}
+    else if(f==='pronto')btn=B('download','Instalar agora','updAcao()');
+    else if(f==='permissao'){corpo+='<div class="ns">'+esc(e.msg||'')+'</div>';btn=B('check','Já permiti, instalar','updAcao()')}
+    else if(f==='instalando'){corpo+='<div class="ns">'+esc(e.msg||'')+'</div>';btn=B('download','Abrir o instalador de novo','updAcao()')}
+    else if(f==='erro'){cls+=' err';corpo+='<div class="ns" style="color:var(--no)">'+esc(e.msg||'')+'</div>';btn=B('refresh','Tentar de novo','updVerificar()')}
+    else btn=B('download','Baixar e instalar','updAcao()');
+  }else if(f==='verificando'){
+    spin=true;tit='Procurando atualização…';sub='Versão instalada: '+esc(v);btn=B('refresh','Procurando…','',true);
+  }else if(f==='atualizado'){
+    cls=' ok';ico='check';tit='Seu app está atualizado';sub=esc(e.msg||'Você está na versão mais recente')+' · '+esc(v);btn=B('refresh','Procurar de novo','updVerificar()');
+  }else if(f==='erro'){
+    cls=' err';tit='Não foi possível verificar';sub=esc(e.msg||'Confira a internet e tente de novo.');btn=B('refresh','Tentar de novo','updVerificar()');
   }else{
-    var sub=f==='verificando'?'Procurando atualização...':f==='atualizado'?esc(e.msg||'Você está na versão mais recente.'):f==='erro'?esc(e.msg||'Não foi possível verificar.'):'Toque para procurar uma nova versão';
-    h+=linha('refresh','Verificar atualizações','Versão '+esc(v)+' · '+sub,f==='verificando'?'':'updVerificar()');
+    tit='Atualizações do app';sub='Versão instalada: '+esc(v)+'. Quando houver uma nova, ela baixa e abre o instalador sozinha.';btn=B('refresh','Procurar atualização','updVerificar()');
   }
-  if(el)setHtml(el,h);
-  if(el2){if(setHtml(el2,h))iniciaIcones(el2)}
+  setHtml(el,'<div class="updc'+cls+'"><div class="updc-h"><div class="updc-i'+(spin?' spin':'')+'">'+I(ico,22)+'</div><div class="updc-t"><b>'+tit+'</b><span>'+sub+'</span></div></div>'+corpo+btn+'</div>');
 }
 function bannerUpd(){
+  return '';
   var e=updEstado();
   if(updFechado||!(e.fase==='disponivel'||e.fase==='baixando'||e.fase==='pronto'))return '';
   return '<div class="lbanner upd" onclick="updManual()"><div><div class="lb-t">Nova versão '+esc(e.nova||'')+' disponível</div><div class="lb-s">Toque para atualizar agora</div></div><span class="lb-go">'+I('chevron')+'</span></div>';

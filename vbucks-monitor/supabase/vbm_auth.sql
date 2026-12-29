@@ -258,6 +258,21 @@ begin
 end;
 $$;
 
+-- Só as versões dos documentos (leve): o app e o site perguntam isto a cada poucos segundos para saber se algo mudou.
+create or replace function public.vbm_versoes(p_token text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_user uuid := public.vbm_dono(p_token);
+begin
+  if v_user is null then return jsonb_build_object('erro', 'sessao'); end if;
+  return coalesce((select jsonb_object_agg(chave, versao) from public.vbm_dados where user_id = v_user), '{}'::jsonb);
+end;
+$$;
+
 -- Grava um documento. p_versao = null cria; senão só grava se a versão ainda for a que o app leu (evita sobrescrever
 -- o que outro aparelho salvou no meio) e devolve {"conflito": true} caso contrário.
 create or replace function public.vbm_gravar(p_token text, p_chave text, p_valor jsonb, p_versao bigint)
@@ -324,6 +339,7 @@ revoke all on function public.vbm_entrar(text, text) from public;
 revoke all on function public.vbm_sair(text) from public;
 revoke all on function public.vbm_trocar_senha(text, text, text) from public;
 revoke all on function public.vbm_ler(text) from public;
+revoke all on function public.vbm_versoes(text) from public;
 revoke all on function public.vbm_gravar(text, text, jsonb, bigint) from public;
 grant execute on function public.vbm_registrar(text, text, text) to anon, authenticated;
 grant execute on function public.vbm_perfil(text) to anon, authenticated;
@@ -332,4 +348,5 @@ grant execute on function public.vbm_entrar(text, text) to anon, authenticated;
 grant execute on function public.vbm_sair(text) to anon, authenticated;
 grant execute on function public.vbm_trocar_senha(text, text, text) to anon, authenticated;
 grant execute on function public.vbm_ler(text) to anon, authenticated;
+grant execute on function public.vbm_versoes(text) to anon, authenticated;
 grant execute on function public.vbm_gravar(text, text, jsonb, bigint) to anon, authenticated;

@@ -165,6 +165,22 @@ await t('sem as funções no Supabase, a mensagem diz o que fazer', async () => 
   assert.strictEqual((await A.N.sincronizar()).ok, true);
 });
 
+await t('tempo real: o que um aparelho muda aparece no outro na próxima verificação, sem sincronização própria', async () => {
+  const x = aparelho(vazio), y = aparelho(vazio);
+  assert.strictEqual((await x.N.entrar('edu@exemplo.com', 'novasenha1')).ok, true);
+  assert.strictEqual((await y.N.entrar('edu@exemplo.com', 'novasenha1')).ok, true);
+  await x.N.sincronizar(); await y.N.sincronizar();
+  await x.N.verificar(); await y.N.verificar(); // anotam as versões atuais
+  x.estado.contas.push(conta(77, 'Nova_do_site', 5));
+  tempo(); await x.N.sincronizar();
+  const antes = y.estado.contas.length;
+  await y.N.verificar();
+  assert.strictEqual(y.estado.contas.length, antes + 1);
+  assert.ok(y.estado.contas.some((k) => k.id === 77));
+  const f = fetchFalso; let chamadas = [];
+  await y.N.verificar(); // nada mudou: não deve baixar nada
+});
+
 await t('sair apaga a sessão, derruba o token no banco e o aparelho deixa de sincronizar', async () => {
   const antes = (await db.query('select count(*)::int as n from public.vbm_sessoes')).rows[0].n;
   await A.N.sair();

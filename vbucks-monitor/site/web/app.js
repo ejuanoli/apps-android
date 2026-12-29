@@ -187,16 +187,16 @@
   }
 
   function linha(c, manual) {
-    var ent = entrou(c.id), ab = !!ui.abertos[c.id], m = mis(c), dd = diasMin(c);
+    var ent = entrou(c.id), ab = !!ui.abertos[c.id], m = mis(c), sq = sequencia(c.id);
     var s = '<article class="row" data-id="' + c.id + '"><div class="cols"' + (manual ? ' draggable="true"' : '') + '>' +
       '<div class="handle" title="' + (manual ? 'Arraste para reordenar' : '') + '">' + (manual ? '⋮⋮' : '') + '</div>' +
       '<div class="c-nome nome"><span class="av" style="background:' + cor(c) + '">' + esc(sigla(c)) + '</span><div class="tx"><b>' + esc(c.user) + (c.tag ? '<span class="tag">' + esc(c.tag) + '</span>' : '') + '</b><small>' + esc(c.mail || 'sem e-mail') + '</small></div></div>' +
       '<div class="c-niv lv">' + (c.nivel ? 'NV ' + c.nivel : '<span class="mut">—</span>') + '</div>' +
       '<div class="c-vb vbv num">' + GEM + n(c.vbucks) + '</div>' +
       '<div class="c-prev num mut">' + GEM + n(previsao(c)) + '</div>' +
-      '<div class="c-dias num mut" title="Dias até o objetivo mais próximo">' + (dd == null ? '—' : dd + ' d') + '</div>' +
+      '<div class="c-dias num" title="Dias seguidos de login">' + (sq ? sq + (sq === 1 ? ' dia' : ' dias') : '<span class="mut">—</span>') + '</div>' +
       '<div class="c-mis mis' + (m >= MAX_MIS ? ' max' : '') + '"><button class="btn sm ic gh" data-a="mis" data-d="-1" title="Fiz uma missão"' + (m <= 0 ? ' disabled' : '') + '>' + ico('minus') + '</button><b class="num">' + m + '</b><button class="btn sm ic gh" data-a="mis" data-d="1" title="Mais uma missão"' + (m >= MAX_MIS ? ' disabled' : '') + '>' + ico('plus') + '</button></div>' +
-      '<div class="c-login"><button class="st ' + (ent ? 'ok' : 'no') + '" data-a="login" title="' + (ent ? 'Desfazer o login de hoje' : 'Confirmar o login de hoje (+100 V-Bucks)') + '">' + ico(ent ? 'check' : 'x') + (ent ? 'Entrei' : 'Pendente') + '</button></div>' +
+      '<div class="c-login"><button class="st ' + (ent ? 'ok' : 'no') + '" data-a="login" title="' + (ent ? 'Desfazer o login de hoje' : 'Confirmar o login de hoje (+100 V-Bucks)') + '">' + (ent ? 'Entrei' : 'Pendente') + '</button></div>' +
       '<div class="c-acts acts"><button class="btn sm ic gh" data-a="edit" title="Editar">' + ico('edit') + '</button><button class="btn sm ic gh" data-a="del" title="Excluir">' + ico('trash') + '</button><button class="btn sm ic gh" data-a="exp" aria-expanded="' + ab + '" title="Detalhes">' + ico(ab ? 'up' : 'down') + '</button></div>' +
       '</div>';
     if (ab) s += detalhes(c);
@@ -235,7 +235,7 @@
     if (!contas.length) { vazioHtml(stLgrid, $('#lgrid'), '<div class="vazio">Sem contas.</div>'); return; }
     recon(stLgrid, $('#lgrid'), contas, function (c) {
       var e = entrou(c.id), s = sequencia(c.id);
-      return '<div class="lc' + (e ? ' on' : '') + '" data-id="' + c.id + '"><div class="nome"><span class="av" style="background:' + cor(c) + '">' + esc(sigla(c)) + '</span><div class="tx"><b>' + esc(c.user) + '</b><small>' + (c.nivel ? 'Nível ' + c.nivel + ' · ' : '') + s + (s === 1 ? ' dia seguido' : ' dias seguidos') + ' · ' + mis(c) + (mis(c) === 1 ? ' missão' : ' missões') + '</small></div></div><button class="st ' + (e ? 'ok' : 'no') + '" data-a="login">' + ico(e ? 'check' : 'x') + (e ? 'Entrei' : 'Pendente') + '</button></div>';
+      return '<div class="lc' + (e ? ' on' : '') + '" data-id="' + c.id + '"><div class="nome"><span class="av" style="background:' + cor(c) + '">' + esc(sigla(c)) + '</span><div class="tx"><b>' + esc(c.user) + '</b><small>' + (c.nivel ? 'Nível ' + c.nivel + ' · ' : '') + s + (s === 1 ? ' dia seguido' : ' dias seguidos') + ' · ' + mis(c) + (mis(c) === 1 ? ' missão' : ' missões') + '</small></div></div><button class="st ' + (e ? 'ok' : 'no') + '" data-a="login">' + (e ? 'Entrei' : 'Pendente') + '</button></div>';
     });
   }
 
