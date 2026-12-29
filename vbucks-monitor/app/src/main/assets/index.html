@@ -2143,7 +2143,7 @@ function renderPerfil(){
   var skins='—';
   if(cat)skins=n(cat.itens.filter(function(it){return it.k==='skin'&&temId(it.i)}).length);
   setHtml($('pfTiles'),'');if(0)setHtml($('pfTiles'),'<div class="tiles t3"><div><b>'+n(total)+'</b><span>Itens que tenho</span></div><div><b>'+skins+'</b><span>Skins que tenho</span></div><div><b>'+n(Object.keys(quero).length)+'</b><span>Desejos</span></div></div>');
-  rkRender();renderNuvemCard();
+  rkRender();renderNuvemCard();renderUpd();
   /* imagens geradas pelo Raika */
   var ims=(raika.imagens||[]).map(function(x){var d=rkImg(x.categoria);return '<figure>'+(d?'<img src="'+d+'" alt="">':'<div class="empty">Carregando imagem...</div>')+'<figcaption>'+esc(ROT_IMG[x.categoria]||x.categoria)+'<button class="ib sm gh" aria-label="Baixar imagem" title="Baixar imagem" onclick="baixarImg(\''+x.categoria+'\')">'+I('download',17)+'</button></figcaption></figure>'}).join('');
   setHtml($('pfImgs'),ims?'<div class="sec-t">Seu armário</div><div class="arm">'+ims+'</div>':(raika.em?'<div class="ns" style="margin:8px 2px 0">O Raika não devolveu imagens nesta consulta.</div>':''));
