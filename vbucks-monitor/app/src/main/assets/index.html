@@ -2364,9 +2364,9 @@ function nvRotulo(){
 function renderNuvemCard(){
   var el=$('pfNuvem');if(!el||!window.Nuvem)return;
   var e=Nuvem.estado(),r=nvRotulo();
-  setHtml(el,'<div class="sec-t">Conta na nuvem</div><div class="nrow" onclick="abrirNuvem()"><div class="nico">'+I('database',20)+'</div><div class="ntxt"><div class="nt">'+(e.logado?esc(e.email):'Entrar para sincronizar')+'</div><div class="ns"><span class="nv-st"><span class="nv-dot '+r.c+'"></span>'+esc(r.t)+'</span></div></div><span class="lb-go">'+I('chevron',18)+'</span></div>');
+  setHtml(el,'<div class="sec-t">Conta na nuvem</div><div class="nrow" onclick="abrirNuvem()"><div class="nico">'+I('database',20)+'</div><div class="ntxt"><div class="nt">'+(e.logado?esc(e.usuario):'Entrar para sincronizar')+'</div><div class="ns"><span class="nv-st"><span class="nv-dot '+r.c+'"></span>'+esc(r.t)+'</span></div></div><span class="lb-go">'+I('chevron',18)+'</span></div>');
 }
-function abrirNuvem(){nvMsg=null;nvModo='entrar';renderNuvem();$('mNuvem').classList.remove('gate');abrir('mNuvem')}
+function abrirNuvem(){nvMsg=null;nvModo='entrar';if(Nuvem.estado().logado)Nuvem.atualizarPerfil();renderNuvem();$('mNuvem').classList.remove('gate');abrir('mNuvem')}
 function renderNuvem(){
   var e=Nuvem.estado(),b=$('nvBody'),gate=document.body.classList.contains('sem-login');
   $('nvLogo').hidden=!gate;
@@ -2374,16 +2374,19 @@ function renderNuvem(){
   if(e.logado){
     var r=nvRotulo();
     b.innerHTML='<div class="m-title">Conta na nuvem</div><div class="m-sub">Seus dados ficam iguais no app e no site.</div>'
-      +'<div class="tiles"><div><b style="font-size:15px;word-break:break-all">'+esc(e.email)+'</b><span>Conectado</span></div><div><b style="font-size:15px">'+esc(r.t)+'</b><span>Situação</span></div></div>'+msg
-      +(nvModo==='trocar'
+      +'<div class="tiles"><div><b style="font-size:15px;word-break:break-all">'+esc(e.usuario)+'</b><span>'+(e.email?esc(e.email):'Usuário · sem e-mail')+'</span></div><div><b style="font-size:15px">'+esc(r.t)+'</b><span>Situação</span></div></div>'+msg
+      +(nvModo==='usuario'
+        ?'<div class="field"><label>Usuário (nome para entrar)</label><input id="nvUsu" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" value="'+esc(e.usuario)+'"></div><div class="field"><label>E-mail (opcional)</label><input id="nvMail2" type="text" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="'+esc(e.email)+'" placeholder="também serve para entrar"></div><div class="field"><label>Senha atual</label><input id="nvAtual" type="password" autocomplete="current-password"></div><div class="tb-row"><button class="tb pri" onclick="nuvemUsuario()">Salvar</button><button class="tb" onclick="nvModo=\'entrar\';nvMsg=null;renderNuvem()">Cancelar</button></div>'
+      :nvModo==='trocar'
         ?'<div class="field"><label>Senha atual</label><input id="nvAtual" type="password" autocomplete="current-password"></div><div class="field"><label>Nova senha</label><input id="nvNova" type="password" autocomplete="new-password" placeholder="pelo menos 6 caracteres"></div><div class="tb-row"><button class="tb pri" onclick="nuvemTrocar()">Salvar nova senha</button><button class="tb" onclick="nvModo=\'entrar\';nvMsg=null;renderNuvem()">Cancelar</button></div>'
-        :'<div class="tb-row"><button class="tb pri" onclick="nuvemSincronizar()">'+I('refresh',18)+'Sincronizar agora</button><button class="tb" onclick="nvModo=\'trocar\';nvMsg=null;renderNuvem()">'+I('key',18)+'Trocar a senha</button><button class="tb dng" onclick="nuvemSair()">'+I('x',18)+'Sair desta conta</button></div>')
+        :'<div class="tb-row"><button class="tb pri" onclick="nuvemSincronizar()">'+I('refresh',18)+'Sincronizar agora</button><button class="tb" onclick="nvModo=\'usuario\';nvMsg=null;renderNuvem()">'+I('user',18)+'Atribuir usuário / e-mail</button><button class="tb" onclick="nvModo=\'trocar\';nvMsg=null;renderNuvem()">'+I('key',18)+'Trocar a senha</button><button class="tb dng" onclick="nuvemSair()">'+I('x',18)+'Sair desta conta</button></div>')
       +'<div class="cf-nota">Contas, logins, objetivos, coleção e perfil são sincronizados. As senhas do cofre ficam só neste aparelho.</div>';
     return;
   }
   var criar=nvModo==='criar';
-  b.innerHTML='<div class="m-title">'+(criar?'Criar conta':'Entrar')+'</div><div class="m-sub">'+(criar?'Escolha um usuário (ou use seu e-mail) e uma senha de pelo menos 6 caracteres. Não enviamos e-mail de confirmação.':'Entre para ver seus dados em qualquer aparelho.')+'</div>'+msg
-    +'<div class="field"><label>Usuário ou e-mail</label><input id="nvEmail" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="seu usuário ou e-mail" onkeydown="if(event.key===\'Enter\')$(\'nvSenha\').focus()"></div>'
+  b.innerHTML='<div class="m-title">'+(criar?'Criar conta':'Entrar')+'</div><div class="m-sub">'+(criar?'Escolha um usuário e uma senha de pelo menos 6 caracteres. O e-mail é opcional e também serve para entrar. Não enviamos e-mail de confirmação.':'Entre com seu usuário ou e-mail para ver seus dados em qualquer aparelho.')+'</div>'+msg
+    +'<div class="field"><label>'+(criar?'Usuário':'Usuário ou e-mail')+'</label><input id="nvEmail" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="seu usuário ou e-mail" onkeydown="if(event.key===\'Enter\')$(\'nvSenha\').focus()"></div>'
+    +(criar?'<div class="field"><label>E-mail (opcional)</label><input id="nvMail" type="text" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="voce@email.com"></div>':'')
     +'<div class="field"><label>Senha</label><input id="nvSenha" type="password" autocomplete="'+(criar?'new-password':'current-password')+'" placeholder="Sua senha" onkeydown="if(event.key===\'Enter\')nuvemEnviar()"></div>'
     +'<div class="tb-row" style="margin-top:6px"><button class="tb pri" id="nvOk" onclick="nuvemEnviar()">'+(criar?'Criar conta':'Entrar')+'</button></div>'
     +'<div class="nv-links"><button onclick="nvModo=\''+(criar?'entrar':'criar')+'\';nvMsg=null;renderNuvem()">'+(criar?'Já tenho conta':'Criar conta')+'</button>'+(criar?'':'<button onclick="nuvemEsqueci()">Esqueci a senha</button>')+'</div>'
@@ -2392,7 +2395,7 @@ function renderNuvem(){
 function nuvemEnviar(){
   var em=$('nvEmail').value,se=$('nvSenha').value,btn=$('nvOk');
   btn.disabled=true;btn.textContent='Aguarde...';
-  var p=nvModo==='criar'?Nuvem.cadastrar(em,se):Nuvem.entrar(em,se);
+  var p=nvModo==='criar'?Nuvem.cadastrar(em,se,$('nvMail')?$('nvMail').value:''):Nuvem.entrar(em,se);
   p.then(function(r){
     if(r.ok){nvMsg=null;saiuDoGate();fechar();renderTudo();toast('Conectado · dados sincronizados');return}
     nvMsg={t:r.msg||'Não foi possível entrar.',ok:!!r.confirmar};
@@ -2405,6 +2408,13 @@ function nuvemEsqueci(){
   var em=$('nvEmail').value;
   nvMsg={t:'Como não há e-mail, a senha é redefinida pelo painel do Supabase: em SQL Editor, rode  select public.vbm_admin_redefinir(\'seu_usuario\', \'nova senha\');  (veja supabase/LEIA-ME.md).',ok:false};
   renderNuvem();$('nvEmail').value=em;
+}
+function nuvemUsuario(){
+  Nuvem.definirUsuario($('nvAtual').value,$('nvUsu').value,$('nvMail2').value).then(function(r){
+    if(r.ok){nvModo='entrar';nvMsg={t:'Usuário e e-mail salvos. Agora você pode entrar com qualquer um deles.',ok:true}}
+    else nvMsg={t:r.msg,ok:false};
+    renderNuvem();
+  });
 }
 function nuvemTrocar(){
   var a=$('nvAtual').value,n=$('nvNova').value;
@@ -2435,7 +2445,7 @@ function guardaDoSite(){
 }
 function nvAtualizaRotulos(){
   var el=$('lastUp');
-  if(window.Nuvem){var e=Nuvem.estado();if(e.logado){var r=nvRotulo();el.textContent=r.t+' · '+e.email;el.title=r.t}}
+  if(window.Nuvem){var e=Nuvem.estado();if(e.logado){var r=nvRotulo();el.textContent=r.t+' · '+e.usuario;el.title=r.t}}
   if($('mNuvem').classList.contains('on')&&!document.body.classList.contains('sem-login')&&Nuvem.estado().logado)renderNuvem();
   if(view==='perfil')renderNuvemCard();
 }

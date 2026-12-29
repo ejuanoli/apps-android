@@ -1,22 +1,23 @@
-// Monta o site (espelho do app) a partir dos mesmos arquivos do app Android.
-// Uso: node site/build-site.js [pasta-de-saída]     (padrão: site/dist; para o GitHub Pages use a pasta docs/ do repositório do site)
+// Monta o site (painel web de controle de contas) em UM arquivo HTML + nuvem.js + ícone: sem fontes nem bibliotecas externas.
+// Uso: node site/build-site.js [pasta-de-saída]    (padrão: site/dist; para o GitHub Pages use a pasta docs/ do repositório do site)
 const fs = require('fs');
 const path = require('path');
 
-const assets = path.join(__dirname, '..', 'app', 'src', 'main', 'assets');
+const web = path.join(__dirname, 'web');
+const nuvem = path.join(__dirname, '..', 'app', 'src', 'main', 'assets', 'nuvem.js');
 const saida = path.resolve(process.argv[2] || path.join(__dirname, 'dist'));
 fs.mkdirSync(saida, { recursive: true });
 
-let html = fs.readFileSync(path.join(assets, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
-const marca = '<script src="nuvem.js"></script>';
-if (!html.includes(marca)) throw new Error('index.html sem a tag do nuvem.js: rode site/pn.js antes.');
-html = html.replace(marca, '<script src="web-shim.js"></script>\n' + marca);
-html = html.replace('</head>', `<meta name="robots" content="noindex">
-<link rel="icon" href="vb.png">
-<style>body.web .mbox{max-width:520px;margin:0 auto}body.web .mbg{justify-content:center}</style>
-</head>`);
+const ler = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
+let html = ler(path.join(web, 'index.html'));
+// CSS e JS entram dentro do HTML: uma requisição a menos e nada bloqueando a primeira tela
+html = html.replace('/*CSS*/', () => ler(path.join(web, 'app.css')).replace(/\n+/g, '\n').trim());
+html = html.replace('/*JS*/', () => ler(path.join(web, 'app.js')).replace(/^\s*\/\/ .*$/gm, '').replace(/\n{2,}/g, '\n').trim());
 fs.writeFileSync(path.join(saida, 'index.html'), html);
-for (const f of ['nuvem.js', 'vb.png']) fs.copyFileSync(path.join(assets, f), path.join(saida, f));
-fs.copyFileSync(path.join(__dirname, 'web-shim.js'), path.join(saida, 'web-shim.js'));
+fs.copyFileSync(nuvem, path.join(saida, 'nuvem.js'));
+fs.copyFileSync(path.join(web, 'vb.png'), path.join(saida, 'vb.png'));
 fs.writeFileSync(path.join(saida, '.nojekyll'), '');
-console.log('Site gerado em ' + saida);
+// remove arquivos do site anterior que não existem mais
+for (const velho of ['web-shim.js']) { try { fs.unlinkSync(path.join(saida, velho)); } catch (e) { } }
+const kb = (f) => (fs.statSync(path.join(saida, f)).size / 1024).toFixed(1) + ' KB';
+console.log('Site gerado em ' + saida + '  (index.html ' + kb('index.html') + ', nuvem.js ' + kb('nuvem.js') + ', vb.png ' + kb('vb.png') + ')');

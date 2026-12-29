@@ -108,7 +108,7 @@ await t('trocar senha: exige a atual, a nova vale e as outras sessões caem', as
 });
 
 await t('o papel anon NÃO acessa as tabelas nem as funções internas', async () => {
-  for (const q of ['select * from public.vbm_usuarios', 'select * from public.vbm_sessoes', 'select * from public.vbm_dados', `insert into public.vbm_dados (user_id, chave) values (gen_random_uuid(), 'contas')`, `select public.vbm_dono('x')`, `select public.vbm_admin_redefinir('edu@exemplo.com', 'hackeada')`, `select public.vbm_nova_sessao(gen_random_uuid())`]) {
+  for (const q of ['select * from public.vbm_usuarios', 'select * from public.vbm_sessoes', 'select * from public.vbm_dados', `insert into public.vbm_dados (user_id, chave) values (gen_random_uuid(), 'contas')`, `select public.vbm_dono('x')`, `select public.vbm_admin_redefinir('edu@exemplo.com', 'hackeada')`, `select public.vbm_em_uso('edu', null)`, `select public.vbm_nova_sessao(gen_random_uuid())`]) {
     await db.exec('set role anon');
     let negado = false;
     try { const r = await db.query(q); negado = r.rows.length === 0 && q.startsWith('select * from'); } catch (e) { negado = /permission denied/i.test(String(e.message)); }
@@ -122,6 +122,38 @@ await t('admin redefine uma senha esquecida (pelo SQL Editor) e derruba as sess�
   assert.ok(r.rows[0].r.startsWith('Senha redefinida'));
   assert.strictEqual((await chamar('vbm_ler', tk)).erro, 'sessao');
   assert.ok((await chamar('vbm_entrar', 'edu@exemplo.com', 'senhanova9')).token);
+});
+
+await t('usuário e e-mail separados: entra com um ou com o outro; o e-mail é opcional e validado', async () => {
+  assert.strictEqual((await chamar('vbm_registrar', 'ana', 'senha123', 'invalido')).erro, 'email_invalido');
+  const r = await chamar('vbm_registrar', 'ana', 'senha123', 'Ana@Mail.com');
+  assert.ok(r.token); assert.strictEqual(r.email, 'Ana@Mail.com');
+  assert.ok((await chamar('vbm_entrar', 'ANA', 'senha123')).token);
+  assert.strictEqual((await chamar('vbm_entrar', 'ana@mail.com', 'senha123')).usuario, 'ana');
+  assert.strictEqual((await chamar('vbm_registrar', 'outra', 'senha123', 'ana@mail.com')).erro, 'email_existe');
+  assert.strictEqual((await chamar('vbm_registrar', 'ana@mail.com', 'senha123')).erro, 'usuario_existe'); // nome igual ao e-mail de outra pessoa
+});
+
+await t('atribuir/alterar usuário e e-mail: exige a senha, não deixa repetir e mostra o perfil', async () => {
+  const x = (await chamar('vbm_registrar', 'bruno@mail.com', 'senha123')).token; // criado só com e-mail no lugar do usuário
+  assert.deepStrictEqual(await chamar('vbm_perfil', x), { usuario: 'bruno@mail.com', email: null });
+  assert.strictEqual((await chamar('vbm_definir_usuario', x, 'errada', 'bruno', 'bruno@mail.com')).erro, 'credenciais');
+  assert.strictEqual((await chamar('vbm_definir_usuario', x, 'senha123', 'ana', '')).erro, 'usuario_existe');
+  assert.strictEqual((await chamar('vbm_definir_usuario', x, 'senha123', 'bruno', 'ana@mail.com')).erro, 'email_existe');
+  assert.strictEqual((await chamar('vbm_definir_usuario', x, 'senha123', 'br', '')).erro, 'usuario_invalido');
+  assert.deepStrictEqual(await chamar('vbm_definir_usuario', x, 'senha123', 'bruno', 'bruno@mail.com'), { ok: true, usuario: 'bruno', email: 'bruno@mail.com' });
+  assert.deepStrictEqual(await chamar('vbm_perfil', x), { usuario: 'bruno', email: 'bruno@mail.com' });
+  assert.ok((await chamar('vbm_entrar', 'bruno', 'senha123')).token);
+  assert.strictEqual((await chamar('vbm_entrar', 'bruno@mail.com', 'senha123')).email, 'bruno@mail.com');
+  assert.strictEqual((await chamar('vbm_perfil', 'falso')).erro, 'sessao');
+});
+
+await t('migração: rodar o SQL de novo preserva usuários antigos e copia o e-mail do usuário que era e-mail', async () => {
+  await db.exec("insert into public.vbm_usuarios (usuario, senha_hash) values ('velho@casa.com', extensions.crypt('segredo1', extensions.gen_salt('bf')))");
+  await db.exec(sql);
+  const r = await db.query("select email from public.vbm_usuarios where usuario = 'velho@casa.com'");
+  assert.strictEqual(r.rows[0].email, 'velho@casa.com');
+  assert.ok((await chamar('vbm_entrar', 'velho@casa.com', 'segredo1')).token);
 });
 
 console.log(`\n${ok} testes passaram.`);

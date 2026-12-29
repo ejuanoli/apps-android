@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V-Bucks Monitor</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="vb.png">
+<script>try{document.documentElement.dataset.logado=JSON.parse(localStorage.getItem('vbucks_nuvem_v1')||'null')&&JSON.parse(localStorage.getItem('vbucks_nuvem_v1')).sessao?'1':'0'}catch(e){document.documentElement.dataset.logado='0'}</script>
+<style>/*CSS*/</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6l-1 14H6L5 6M10 11v6M14 11v6M9 6V4h6v2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.9 12.1 20 3M17 6l3 3M14 9l2 2"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+</defs></svg>
+
+<!-- Entrada -->
+<div id="auth">
+  <section class="hero">
+    <div class="brand"><img src="vb.png" alt="" width="32" height="32">V-Bucks <span>Monitor</span></div>
+    <h1>Controle dos V-Bucks de todas as suas contas, em um só lugar.</h1>
+    <ul>
+      <li><svg class="i"><use href="#i-check"/></svg>V-Bucks, previsão e nível de cada conta</li>
+      <li><svg class="i"><use href="#i-check"/></svg>Login diário do Salve o Mundo e missões acumuladas</li>
+      <li><svg class="i"><use href="#i-check"/></svg>Objetivos com “Dá tempo?”, observações e histórico</li>
+      <li><svg class="i"><use href="#i-check"/></svg>Sincronizado com o aplicativo Android</li>
+    </ul>
+  </section>
+  <section class="formw">
+    <div class="card">
+      <h2 id="aT">Entrar</h2>
+      <p id="aS">Use o mesmo usuário ou e-mail do aplicativo.</p>
+      <div class="tabs2" role="tablist"><button id="tEntrar" role="tab" aria-selected="true">Entrar</button><button id="tCriar" role="tab" aria-selected="false">Criar conta</button></div>
+      <div id="aMsg" class="msg" hidden></div>
+      <form id="fAuth" autocomplete="on">
+        <label class="fld"><span id="aLbl">Usuário ou e-mail</span><input id="aUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+        <label class="fld" id="aMailW" hidden><span>E-mail (opcional)</span><input id="aMail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+        <label class="fld"><span>Senha</span><input id="aPass" type="password" autocomplete="current-password" required></label>
+        <button class="btn pri" id="aOk" style="width:100%;height:42px" type="submit">Entrar</button>
+      </form>
+      <p class="nota" id="aNota">Esqueceu a senha? Como não enviamos e-mail, ela é redefinida pelo painel do Supabase (veja o LEIA-ME do projeto).</p>
+    </div>
+  </section>
+</div>
+
+<!-- Aplicação -->
+<div id="app">
+  <header class="top"><div class="top-in">
+    <div class="brand"><img src="vb.png" alt="" width="32" height="32">V-Bucks <span>Monitor</span></div>
+    <nav class="nav" aria-label="Seções">
+      <button data-pg="contas" aria-current="page"><svg class="i"><use href="#i-user"/></svg>Contas</button>
+      <button data-pg="login"><svg class="i"><use href="#i-check"/></svg>Login diário <span class="badge" id="bLogin" hidden></span></button>
+      <button data-pg="missoes"><svg class="i"><use href="#i-flame"/></svg>Missões</button>
+    </nav>
+    <div class="sp"></div>
+    <div class="sync" id="sync" title="Sincronização com a nuvem"><span class="dot" id="syncDot"></span><span id="syncTxt"></span></div>
+    <div class="menu" id="menu">
+      <button id="menuBtn" aria-haspopup="true" aria-expanded="false"><span class="av" id="menuAv">?</span><span id="menuNome"></span><svg class="i"><use href="#i-down"/></svg></button>
+      <div class="drop" id="drop" hidden>
+        <div class="who"><b id="dropUser"></b><small id="dropMail"></small></div>
+        <button data-m="sync"><svg class="i"><use href="#i-refresh"/></svg>Sincronizar agora</button>
+        <button data-m="usuario"><svg class="i"><use href="#i-user"/></svg>Atribuir usuário / e-mail</button>
+        <button data-m="senha"><svg class="i"><use href="#i-key"/></svg>Trocar a senha</button>
+        <button data-m="backup"><svg class="i"><use href="#i-db"/></svg>Backup dos dados</button>
+        <button data-m="sair" class="dng"><svg class="i"><use href="#i-out"/></svg>Sair</button>
+      </div>
+    </div>
+  </div></header>
+
+  <main id="main">
+    <section id="pg-contas">
+      <div class="pg-h"><div><h1>Contas</h1><p id="hoje"></p></div><button class="btn pri" id="novaConta"><svg class="i"><use href="#i-plus"/></svg>Nova conta</button></div>
+      <div class="stats" id="stats"></div>
+      <div class="cmp" id="cmp"></div>
+      <div class="tools">
+        <div class="search"><svg class="i"><use href="#i-search"/></svg><input id="busca" type="search" placeholder="Buscar conta, e-mail ou etiqueta" aria-label="Buscar conta"></div>
+        <div class="chips" id="filtros" role="group" aria-label="Filtro">
+          <button class="chip" data-f="todas" aria-pressed="true">Todas</button>
+          <button class="chip" data-f="pend" aria-pressed="false">Sem login hoje</button>
+          <button class="chip" data-f="mis" aria-pressed="false">Com missões</button>
+        </div>
+        <div class="sp"></div>
+        <label class="mut" for="ordem">Ordenar</label>
+        <select class="sel" id="ordem"><option value="manual">Minha ordem</option><option value="vb">Mais V-Bucks</option><option value="nivel">Maior nível</option><option value="nome">Nome (A–Z)</option><option value="mis">Mais missões</option></select>
+      </div>
+      <div class="tbl" id="tbl">
+        <div class="cols thead"><div></div><div>Conta</div><div class="c-niv">Nível</div><div>V-Bucks</div><div class="c-prev">Previsão</div><div class="c-dias">Dias</div><div>Missões</div><div>Login de hoje</div><div></div></div>
+        <div id="lista"></div>
+      </div>
+    </section>
+
+    <section id="pg-login" hidden>
+      <div class="pg-h"><div><h1>Login diário</h1><p>Salve o Mundo · a rotação reinicia às 21:00 (Brasília). Cada login soma +100 V-Bucks e +1 missão (máximo de 3).</p></div>
+        <div><button class="btn" id="todasOn"><svg class="i"><use href="#i-check"/></svg>Marcar todas</button> <button class="btn gh" id="todasOff">Desmarcar todas</button></div></div>
+      <div class="stats" id="lstats"></div>
+      <div class="lgrid" id="lgrid"></div>
+    </section>
+
+    <section id="pg-missoes" hidden>
+      <div class="pg-h"><div><h1>Missões de V-Bucks</h1><p>Registro diário que o aplicativo Android grava às 21:00 e sincroniza aqui.</p></div></div>
+      <div id="mlista"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Diálogos -->
+<dialog id="dConta"><form method="dialog" id="fConta">
+  <div class="dh"><h2 id="dcT">Nova conta</h2><button class="btn gh ic" value="x" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <div class="fg">
+      <label class="fld"><span>Usuário (nome no Fortnite)</span><input id="cUser" required maxlength="60"></label>
+      <label class="fld"><span>Conta (e-mail)</span><input id="cMail" type="email" maxlength="120"></label>
+      <label class="fld"><span>V-Bucks</span><input id="cVb" type="number" min="0" step="1"></label>
+      <label class="fld"><span>Ganho por dia (V-Bucks)</span><input id="cDia" type="number" min="0" step="1"></label>
+      <label class="fld"><span>Nível da conta</span><input id="cNivel" type="number" min="0" max="999" step="1"></label>
+      <label class="fld"><span>Etiqueta</span><input id="cTag" maxlength="14" placeholder="Ex.: Principal, Reserva"></label>
+    </div>
+    <label class="fld"><span>Observações</span><textarea id="cObs" maxlength="600" placeholder="Anotações sobre a conta"></textarea></label>
+    <div class="fld"><span>Skins que eu quero (objetivos)</span><div id="cMetas"></div><button type="button" class="btn sm" id="addMeta"><svg class="i"><use href="#i-plus"/></svg>Adicionar objetivo</button></div>
+  </div>
+  <div class="df"><button class="btn" value="x">Cancelar</button><button class="btn pri" id="cSalvar" value="ok">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dUsuario"><form method="dialog" id="fUsuario">
+  <div class="dh"><h2>Atribuir usuário / e-mail</h2><button class="btn gh ic" value="x" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="db"><div id="uMsg" class="msg" hidden></div>
+    <p class="mut" style="margin-top:0">O usuário é o nome para entrar; o e-mail é opcional e também serve para entrar. Nenhuma mensagem é enviada.</p>
+    <label class="fld"><span>Usuário</span><input id="uUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label class="fld"><span>E-mail (opcional)</span><input id="uMail" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+    <label class="fld"><span>Senha atual</span><input id="uPass" type="password" autocomplete="current-password" required></label>
+  </div>
+  <div class="df"><button class="btn" value="x">Cancelar</button><button class="btn pri" id="uOk" value="ok">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dSenha"><form method="dialog" id="fSenha">
+  <div class="dh"><h2>Trocar a senha</h2><button class="btn gh ic" value="x" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="db"><div id="sMsg" class="msg" hidden></div>
+    <label class="fld"><span>Senha atual</span><input id="sAtual" type="password" autocomplete="current-password" required></label>
+    <label class="fld"><span>Nova senha</span><input id="sNova" type="password" autocomplete="new-password" minlength="6" required></label>
+    <p class="mut">Os outros aparelhos vão pedir a nova senha.</p>
+  </div>
+  <div class="df"><button class="btn" value="x">Cancelar</button><button class="btn pri" id="sOk" value="ok">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dBackup"><form method="dialog">
+  <div class="dh"><h2>Backup dos dados</h2><button class="btn gh ic" value="x" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="db"><p class="mut" style="margin-top:0">Copie o texto para guardar. Para restaurar, cole um backup (deste site ou do aplicativo) e importe. Isso substitui as contas atuais.</p>
+    <textarea id="bTxt" rows="8" style="width:100%;padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--surf2);font:12px ui-monospace,monospace"></textarea></div>
+  <div class="df"><button class="btn" value="x">Fechar</button><button type="button" class="btn" id="bCopiar">Copiar</button><button type="button" class="btn pri" id="bImportar">Importar</button></div>
+</form></dialog>
+
+<dialog id="dConf"><form method="dialog">
+  <div class="dh"><h2 id="kT">Confirmar</h2></div>
+  <div class="db"><p id="kX" style="margin:0"></p></div>
+  <div class="df"><button class="btn" value="x">Cancelar</button><button class="btn pri" id="kOk" value="ok">Confirmar</button></div>
+</form></dialog>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script src="nuvem.js"></script>
+<script>/*JS*/</script>
+</body>
+</html>

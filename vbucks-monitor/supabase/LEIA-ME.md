@@ -13,12 +13,16 @@ Pode rodar de novo sem problema. Enquanto o SQL não for executado, o app e o si
 
 ## Como o login funciona
 
-- `vbm_usuarios`: usuário (e-mail ou nome, sem diferenciar maiúsculas) e a senha **somente como hash bcrypt**. A senha em si nunca é guardada.
+- `vbm_usuarios`: **usuário** (nome para entrar), **e-mail opcional** (também serve para entrar; nenhuma mensagem é enviada) e a senha **somente como hash bcrypt**. A senha em si nunca é guardada. Maiúsculas não diferenciam.
 - `vbm_sessoes`: ao entrar, o banco gera um token aleatório (guardamos só o hash dele) que vale por 90 dias.
 - `vbm_dados`: os dados de cada usuário (um documento por chave).
-- As três tabelas ficam **fechadas** (segurança por linha ligada e sem nenhuma política): ninguém lê nem altera nada diretamente. O app e o site só chamam as funções `vbm_registrar`, `vbm_entrar`, `vbm_sair`, `vbm_trocar_senha`, `vbm_ler` e `vbm_gravar`, que conferem o token e só devolvem os dados do dono.
+- As três tabelas ficam **fechadas** (segurança por linha ligada e sem nenhuma política): ninguém lê nem altera nada diretamente. O app e o site só chamam as funções `vbm_registrar`, `vbm_entrar`, `vbm_sair`, `vbm_trocar_senha`, `vbm_definir_usuario`, `vbm_perfil`, `vbm_ler` e `vbm_gravar`, que conferem o token e só devolvem os dados do dono.
 - Depois de **5 senhas erradas** a conta trava por 10 minutos.
 - Trocar a senha pelo app (Perfil › Conta na nuvem › Trocar a senha) desconecta os outros aparelhos.
+
+## Atribuir usuário e e-mail
+
+No app (Perfil › Conta na nuvem › Atribuir usuário / e-mail) ou no site (menu do seu nome › Atribuir usuário / e-mail) dá para definir o usuário e o e-mail da conta. Exige a senha atual e não deixa repetir um nome ou e-mail que outra pessoa usa. Contas criadas antes só com e-mail passam a ter esse e-mail cadastrado e podem ganhar um usuário.
 
 ## Esqueci a senha
 

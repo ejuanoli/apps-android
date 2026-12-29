@@ -42,7 +42,7 @@ const t = async (nome, fn) => { await fn(); ok++; console.log('  ok  ' + nome); 
 await t('cadastro e login (e-mail ou usuário) com mensagens em português, sem e-mail de confirmação', async () => {
   const a = aparelho(vazio);
   assert.strictEqual((await a.N.entrar('edu', 'errada')).msg, 'Usuário ou senha incorretos.');
-  assert.strictEqual((await a.N.cadastrar('ab', 'senha123')).msg, 'Digite um usuário ou e-mail com pelo menos 3 caracteres.');
+  assert.strictEqual((await a.N.cadastrar('ab', 'senha123')).msg, 'O usuário precisa ter pelo menos 3 caracteres.');
   assert.strictEqual((await a.N.cadastrar('edu', '123')).msg, 'A senha precisa ter pelo menos 6 caracteres.');
   assert.strictEqual((await a.N.cadastrar('edu@exemplo.com', 'senha123')).ok, true); // entra direto, sem confirmar nada
   assert.strictEqual(a.N.estado().logado, true);
@@ -52,6 +52,28 @@ await t('cadastro e login (e-mail ou usuário) com mensagens em português, sem 
 });
 
 const A = aparelho({ ...vazio, contas: [conta(1, 'Principal', 300), conta(2, 'Reserva', 100)], logins: { '2026-12-29': { 1: 1 } }, tenho: { cid_a: 1 }, perfil: { nome: 'Edu', bio: 'oi' } });
+await t('cadastro com usuário e e-mail separados, e atribuir um usuário a uma conta criada só com e-mail', async () => {
+  const a = aparelho(vazio);
+  assert.strictEqual((await a.N.cadastrar('maria', 'senha123', 'errado')).msg, 'Digite um e-mail válido (ou deixe em branco).');
+  assert.strictEqual((await a.N.cadastrar('maria', 'senha123', 'maria@mail.com')).ok, true);
+  assert.deepStrictEqual([a.N.estado().usuario, a.N.estado().email], ['maria', 'maria@mail.com']);
+  const b = aparelho(vazio);
+  assert.strictEqual((await b.N.entrar('maria@mail.com', 'senha123')).ok, true); // entra pelo e-mail
+  assert.strictEqual(b.N.estado().usuario, 'maria');
+  const c = aparelho(vazio);
+  assert.strictEqual((await c.N.cadastrar('pedro@mail.com', 'senha123')).ok, true); // só e-mail, como antes
+  assert.strictEqual(c.N.estado().usuario, 'pedro@mail.com');
+  assert.strictEqual((await c.N.definirUsuario('errada', 'pedro', 'pedro@mail.com')).msg, 'A senha atual está incorreta.');
+  assert.strictEqual((await c.N.definirUsuario('senha123', 'maria', '')).msg, 'Este usuário já existe. Entre com a senha.');
+  assert.strictEqual((await c.N.definirUsuario('senha123', 'pedro', 'pedro@mail.com')).ok, true);
+  assert.deepStrictEqual([c.N.estado().usuario, c.N.estado().email], ['pedro', 'pedro@mail.com']);
+  const d = aparelho(vazio);
+  assert.strictEqual((await d.N.entrar('pedro', 'senha123')).ok, true);
+  await c.N.definirUsuario('senha123', 'pedro2', 'pedro@mail.com');
+  await d.N.atualizarPerfil();
+  assert.strictEqual(d.N.estado().usuario, 'pedro2'); // o outro aparelho vê o novo nome
+});
+
 await t('aparelho A envia seus dados no primeiro login', async () => {
   tempo();
   assert.strictEqual((await A.N.entrar('edu@exemplo.com', 'senha123')).ok, true);
