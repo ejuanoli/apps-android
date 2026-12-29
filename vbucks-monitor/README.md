@@ -13,6 +13,7 @@ Tudo fica **só no aparelho**: contas, observações, objetivos, coleção e sen
 - **Itens**: catálogo completo do jogo (sem preços), com lista de desejos.
 - **Perfil**: foto, conta Epic lida pelo [Raika Checker](https://api.raika.gg/docs) (a chave fica só no aparelho) e imagens do armário.
 - **Senhas**: cofre criptografado (Android Keystore), liberado só com o PIN, padrão ou biometria do aparelho, fora de qualquer backup.
+- **Nuvem (Supabase)**: login por e-mail e senha em *Perfil › Conta na nuvem*. Contas, logins, objetivos, coleção, lista de desejos e perfil ficam iguais no app e no [site espelho](https://ejuanoli.github.io/vbucks_monitor/). Veja [supabase/LEIA-ME.md](supabase/LEIA-ME.md).
 - **Atualização dentro do app**: o botão em *Perfil › Aplicativo* consulta a última release deste repositório, baixa o APK e abre o instalador.
 
 ## Instalar
@@ -41,8 +42,19 @@ O build `release` é assinado com a **chave debug** da máquina (`~/.android/deb
 2. Rode `./publicar.ps1` (gera `dist/V-Bucks-Monitor-<versão>.apk`; se o `gh` estiver instalado, cria a release sozinho).
 3. Sem o `gh`: crie a release no GitHub com a tag `v<versão>` (exemplo `v1.2.0`), cole as novidades na descrição e anexe o APK. O app compara a tag com a versão instalada.
 
+## Site espelho
+
+O site usa o **mesmo `index.html`** do app, com uma ponte para o navegador (`site/web-shim.js`) no lugar do código nativo. Para gerar e publicar:
+
+```bash
+node site/build-site.js ../../vbucks_monitor_site/docs   # repositório ejuanoli/vbucks_monitor (GitHub Pages)
+```
+
+No site ficam de fora os recursos que dependem do aparelho: notificações, cofre de senhas, Raika e atualização do APK.
+
 ## Privacidade
 
-- Nenhuma conta, e-mail ou senha é enviado a servidores do projeto.
+- Com o login na nuvem ligado, as contas, os logins, os objetivos e o perfil vão para o seu projeto no Supabase, protegidos por login e por regras de acesso por usuário. Sem login, tudo fica só no aparelho.
+- As senhas do cofre nunca saem do aparelho.
 - A chave do Raika e as senhas ficam apenas no aparelho e não entram no backup do Android.
-- O app só acessa: `fortnite-api.com` (loja e catálogo), `vbucksdaily.com` (missões), `api.raika.gg` (somente quando você toca em atualizar) e `api.github.com` (verificar atualização).
+- O app só acessa: `fortnite-api.com` (loja e catálogo), `vbucksdaily.com` (missões), `api.raika.gg` (somente quando você toca em atualizar) `api.github.com` (verificar atualização) e o seu projeto no Supabase (se você entrar na conta na nuvem).

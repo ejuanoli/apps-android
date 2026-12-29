@@ -4,7 +4,7 @@ Dois aplicativos Android de uso pessoal, em um só repositório. Cada um tem a p
 
 | App | O que faz | Pasta |
 | --- | --- | --- |
-| **V-Bucks Monitor** | Controle de V-Bucks de várias contas de Fortnite, login diário do Salve o Mundo, loja, catálogo de itens e cofre de senhas | [`vbucks-monitor/`](vbucks-monitor) |
+| **V-Bucks Monitor** | Controle de V-Bucks de várias contas de Fortnite, login diário do Salve o Mundo, loja, catálogo de itens e cofre de senhas. Sincroniza com o [site](https://ejuanoli.github.io/vbucks_monitor/) pelo Supabase | [`vbucks-monitor/`](vbucks-monitor) |
 | **Ponto Alarme** | Alarme para bater o ponto (entrada, saída e refeição), que toca até no modo silencioso | [`ponto-alarme/`](ponto-alarme) |
 
 ## Baixar e instalar
@@ -13,7 +13,7 @@ Os APKs ficam em [Releases](../../releases). Cada app usa um prefixo de tag dife
 
 | App | Tag da release | Arquivo |
 | --- | --- | --- |
-| V-Bucks Monitor | `v1.2.0` (só o número) | `V-Bucks-Monitor-1.2.0.apk` |
+| V-Bucks Monitor | `v1.3.0` (só o número) | `V-Bucks-Monitor-1.3.0.apk` |
 | Ponto Alarme | `ponto-v1.1.0` | `Ponto-Alarme-1.1.0.apk` |
 
 Dentro dos apps há um botão para atualizar: **Perfil › Aplicativo** no V-Bucks Monitor e **Ajustes › Atualização do app** no Ponto Alarme. Eles consultam as releases deste repositório (cada um só olha as tags do próprio app), baixam o APK e abrem o instalador do Android. O Android só instala por cima se o APK tiver a mesma assinatura do app instalado.

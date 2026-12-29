@@ -537,6 +537,23 @@ body{font-feature-settings:'tnum' 1,'cv11' 1;-webkit-font-smoothing:antialiased;
 #grid{animation:entra .25s ease-out}
 @keyframes entra{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- nuvem (login) e modo site ---- */
+.nv-st{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.nv-dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.nv-dot.ok{background:var(--ok)}.nv-dot.sync{background:var(--gold)}.nv-dot.err{background:var(--no)}
+.nv-msg{font-size:13px;line-height:1.45;margin:0 0 12px;color:var(--muted)}
+.nv-msg.err{color:var(--no)}.nv-msg.ok{color:var(--ok)}
+.nv-links{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.nv-links button{background:none;border:none;color:var(--ac);font-size:13px;font-weight:600;cursor:pointer;padding:8px 0}
+body.web .so-app{display:none!important}
+body.sem-login #app,body.sem-login .tabs,body.sem-login #bLogin{visibility:hidden}
+#mNuvem.gate{background:var(--bg);align-items:center;padding:0 16px;-webkit-backdrop-filter:none;backdrop-filter:none}
+#mNuvem.gate .mbox{border-radius:24px;max-width:420px;margin:0 auto;border:1px solid var(--border)}
+#mNuvem.gate .mclose{display:none}
+.gate-logo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:14px;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.gate-logo img{width:40px;height:40px}.gate-logo span{color:var(--gold)}
+@media (min-width:700px){body.web #app{max-width:520px}body.web .tabs{max-width:520px}}
 </style>
 </head>
 <body data-v="contas">
@@ -545,7 +562,7 @@ body{font-feature-settings:'tnum' 1,'cv11' 1;-webkit-font-smoothing:antialiased;
 <header class="hd" id="hd">
   <div class="hd-logo"><img src="vb.png" alt="">V-Bucks <span>Monitor</span></div>
   <button class="ib hb hdp" id="hdPerfil" aria-label="Perfil" title="Perfil" onclick="abrirRaika()"></button>
-  <button class="ib hb" data-i="bell" aria-label="Notificações" title="Notificações" onclick="abrirNotif()"></button>
+  <button class="ib hb so-app" data-i="bell" aria-label="Notificações" title="Notificações" onclick="abrirNotif()"></button>
   <button class="ib hb" id="bRefresh" data-i="refresh" aria-label="Atualizar" title="Atualizar" onclick="atualizar()"></button>
 </header>
 <div id="scroller">
@@ -709,6 +726,13 @@ body{font-feature-settings:'tnum' 1,'cv11' 1;-webkit-font-smoothing:antialiased;
   <div class="cf-nota">Criptografadas com a chave do Android · fora do backup · fecham sozinhas em 5 minutos ou ao sair do app</div>
 </div></div>
 
+<!-- Conta na nuvem (Supabase) -->
+<div class="mbg" id="mNuvem"><div class="mbox">
+  <button class="mclose" data-i="x" data-s="18" aria-label="Fechar" onclick="fechar()"></button>
+  <div class="gate-logo" id="nvLogo" hidden><img src="vb.png" alt="">V-Bucks <span>Monitor</span></div>
+  <div id="nvBody"></div>
+</div></div>
+
 <!-- Backup -->
 <div class="mbg" id="mBk"><div class="mbox">
   <button class="mclose" data-i="x" data-s="18" aria-label="Fechar" onclick="fechar()"></button>
@@ -725,6 +749,7 @@ body{font-feature-settings:'tnum' 1,'cv11' 1;-webkit-font-smoothing:antialiased;
 
 <div class="toast" id="toast"></div>
 
+<script src="nuvem.js"></script>
 <script>
 function $(i){return document.getElementById(i)}
 var A=window.Android||null;
@@ -837,7 +862,7 @@ function carregar(){
   contas=[];
   gravar();
 }
-function gravar(){try{localStorage.setItem(KEY,JSON.stringify(contas))}catch(e){}}
+function gravar(){try{localStorage.setItem(KEY,JSON.stringify(contas))}catch(e){}nuvemMudou()}
 function contaPor(id){return contas.filter(function(x){return x.id===id})[0]}
 function totalDe(c){return +c.vbucks||0}
 /* Avalia todas as skins da conta em ordem de saída; cada skin considera o custo das anteriores. */
@@ -872,6 +897,7 @@ try{logins=JSON.parse(localStorage.getItem(LKEY)||'{}')}catch(e){}
 function gravarLogins(){
   var ks=Object.keys(logins).sort();while(ks.length>60){delete logins[ks.shift()]}
   try{localStorage.setItem(LKEY,JSON.stringify(logins))}catch(e){}
+  nuvemMudou();
 }
 function entrou(id){var d=logins[diaKey()];return !!(d&&d[id])}
 function feitas(){return contas.filter(function(c){return entrou(c.id)}).length}
@@ -1077,9 +1103,9 @@ function renderContas(){
     +'<div class="cmp-r"><div><span>Soma dos objetivos</span><b>'+GEM+n(obj)+'</b></div><div><span>Soma da previsão</span><b>'+GEM+n(tp)+'</b></div></div>'
     +(obj>0?'<div class="bar"><i style="width:'+pct+'%"></i></div><div class="cmp-f">'+(dif>=0?'Sobram '+GEM+n(dif):'Faltam '+GEM+n(-dif))+' · '+pct+'% coberto</div>':'<div class="cmp-f">Adicione skins como objetivo para comparar.</div>')+'</div>';
   var htmlC='<div class="tot"><div><b>'+GEM+n(tt)+'</b><span>V-Bucks total</span></div><div><b>'+GEM+n(tp)+'</b><span>Previsão total</span></div></div>'
-    +cmp+bannerUpd()+alertaBanner()+banner
+    +cmp+bannerNuvem()+bannerUpd()+alertaBanner()+banner
     +'<div class="lst-h"><b>Contas'+(ordenando?' · reordenar':'')+'</b><div>'
-    +(ordenando?'':'<button class="ib sm" aria-label="Senhas" title="Senhas" onclick="abrirSenhas()">'+I('key',17)+'</button>')
+    +(ordenando?'':'<button class="ib sm so-app" aria-label="Senhas" title="Senhas" onclick="abrirSenhas()">'+I('key',17)+'</button>')
     +(contas.length>1?'<button class="ib sm'+(ordenando?' on':'')+'" aria-label="Reordenar contas" title="Reordenar contas" onclick="togOrdenar()">'+I(ordenando?'check':'sort',17)+'</button>':'')+'</div></div>'
     +(ordenando?listaOrdenar():'<div class="list">'+(h||'<div class="empty">Nenhuma conta ainda.</div>')+'</div>'
     +'<button class="addtile" onclick="abrirForm()" aria-label="Nova conta" title="Nova conta">'+I('plus',26)+'</button>');
@@ -1216,7 +1242,7 @@ function ehMeta(i){return contas.some(function(c){return (c.metas||[]).some(func
 /* ---------- coleção: o que eu já tenho (padrão: "Não tenho") ---------- */
 var TKEY='vbucks_tenho_v1',tenho={};
 try{(JSON.parse(localStorage.getItem(TKEY)||'[]')||[]).forEach(function(id){tenho[id]=1})}catch(e){}
-function gravarTenho(){try{localStorage.setItem(TKEY,JSON.stringify(Object.keys(tenho)))}catch(e){}}
+function gravarTenho(){try{localStorage.setItem(TKEY,JSON.stringify(Object.keys(tenho)))}catch(e){}nuvemMudou()}
 var RKEY='vbucks_raika_v1',raika={ids:[],em:0,epic:'',resumo:null,imagens:[],negado:{}},sinc={},rkImgs={};
 try{
   var _r=JSON.parse(localStorage.getItem(RKEY)||'{}');
@@ -1227,7 +1253,7 @@ try{
   }else{raika.ids=_r.ids||[];raika.em=_r.em||0;raika.epic=_r.epic||'';raika.resumo=_r.resumo||null;raika.imagens=_r.imagens||[]}
   raika.negado=_r.negado||{};
 }catch(e){}
-function gravarRaika(){try{localStorage.setItem(RKEY,JSON.stringify(raika))}catch(e){}}
+function gravarRaika(){try{localStorage.setItem(RKEY,JSON.stringify(raika))}catch(e){}nuvemMudou()}
 function recalcSinc(){
   sinc={};raika.ids.forEach(function(id){sinc[id]=1});
   cobertos={};Object.keys(sinc).forEach(function(id){cobertos[grupoNorm(id)]=1});
@@ -1757,7 +1783,7 @@ function slug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
 /* ---------- catálogo completo (sem preços: preços só na Loja) ---------- */
 var QKEY='vbucks_quero_v1',quero={};
 try{(JSON.parse(localStorage.getItem(QKEY)||'[]')||[]).forEach(function(id){quero[id]=1})}catch(e){}
-function gravarQuero(){try{localStorage.setItem(QKEY,JSON.stringify(Object.keys(quero)))}catch(e){}}
+function gravarQuero(){try{localStorage.setItem(QKEY,JSON.stringify(Object.keys(quero)))}catch(e){}nuvemMudou()}
 var CAT_MAP=null,CAT_SIG=0;
 function catalogo(){
   var d=netDados('catalogo');if(!d||!d.itens)return null;
@@ -2040,7 +2066,7 @@ function fotoRaika(cat){
 }
 function fotoRemover(){perfil.foto='';perfil.fotoRk='';gravarPerfil();fechar();refrescaPerfil()}
 function refrescaPerfil(){atualizaHdPerfil();if(view==='perfil')renderPerfil()}
-function gravarPerfil(){try{localStorage.setItem(PFKEY,JSON.stringify(perfil))}catch(e){}}
+function gravarPerfil(){try{localStorage.setItem(PFKEY,JSON.stringify(perfil))}catch(e){}nuvemMudou()}
 function abrirPerfil(){$('pNome').value=perfil.nome;$('pBio').value=perfil.bio;abrir('mPerfil')}
 function salvarPerfil(){perfil.nome=$('pNome').value.trim();perfil.bio=$('pBio').value.trim();gravarPerfil();fechar();refrescaPerfil()}
 var RK_ROT={level:'Nível',power:'Poder',collection_book_level:'Livro de coleção',daily_rewards_days:'Recompensas diárias',last_activity:'Última atividade',total:'Total',paid:'Comprados',free:'Grátis',balance:'Saldo',current:'Atual',mtx_purchased:'Comprados',mtx_free:'Grátis',mtx_total:'Total'};
@@ -2077,14 +2103,14 @@ function renderPerfil(){
   var cat=catalogo();pedirCatalogo(false);
   if(!perfilBuilt||!$('pfHero')){
     $('grid')._h=null;
-    $('grid').innerHTML='<div id="pfHero"></div><div id="pfTiles"></div>'
-      +'<div class="sec-t">Conta Epic (Raika)</div>'
-      +'<div class="nrow" onclick="rkToggleKey()"><div class="nico"><i data-i="key" data-s="20"></i></div><div class="ntxt"><div class="nt">Chave do Raika</div><div class="ns" id="rkKeySub">Não configurada</div></div><span class="lb-go" id="rkKeyChev"><i data-i="chevron-down" data-s="18"></i></span></div>'
-      +'<div class="keybox" id="rkKeyBox" hidden style="margin-top:8px"><input id="rkKey" type="password" autocomplete="off" placeholder="Cole a chave aqui"><button class="ib" data-i="check" data-s="20" aria-label="Salvar chave" title="Salvar chave" onclick="rkSalvarChave()"></button><button class="ib dng" id="rkKeyDel" data-i="trash" data-s="18" aria-label="Remover chave" title="Remover chave" onclick="rkRemoverChave()"></button></div>'
+    $('grid').innerHTML='<div id="pfHero"></div><div id="pfTiles"></div><div id="pfNuvem"></div>'
+      +'<div class="sec-t so-app">Conta Epic (Raika)</div>'
+      +'<div class="nrow so-app" onclick="rkToggleKey()"><div class="nico"><i data-i="key" data-s="20"></i></div><div class="ntxt"><div class="nt">Chave do Raika</div><div class="ns" id="rkKeySub">Não configurada</div></div><span class="lb-go" id="rkKeyChev"><i data-i="chevron-down" data-s="18"></i></span></div>'
+      +'<div class="keybox so-app" id="rkKeyBox" hidden style="margin-top:8px"><input id="rkKey" type="password" autocomplete="off" placeholder="Cole a chave aqui"><button class="ib" data-i="check" data-s="20" aria-label="Salvar chave" title="Salvar chave" onclick="rkSalvarChave()"></button><button class="ib dng" id="rkKeyDel" data-i="trash" data-s="18" aria-label="Remover chave" title="Remover chave" onclick="rkRemoverChave()"></button></div>'
       +'<div class="rk-status" id="rkStatus" hidden></div>'
-      +'<button class="tb pri" style="width:100%;margin-top:10px" onclick="rkAtualizar()"><i data-i="refresh" data-s="18"></i>Atualizar minha conta Epic</button>'
-      +'<div class="ns" id="rkDiag" style="margin:8px 2px 0"></div>'
-      +'<div id="pfLoja"></div><div id="pfImgs"></div><div id="pfConta"></div><div id="pfDes"></div><div class="sec-t">Aplicativo</div><div id="pfUpd"></div>';
+      +'<button class="tb pri so-app" style="width:100%;margin-top:10px" onclick="rkAtualizar()"><i data-i="refresh" data-s="18"></i>Atualizar minha conta Epic</button>'
+      +'<div class="ns so-app" id="rkDiag" style="margin:8px 2px 0"></div>'
+      +'<div id="pfLoja"></div><div id="pfImgs"></div><div id="pfConta"></div><div id="pfDes"></div><div class="sec-t so-app">Aplicativo</div><div id="pfUpd" class="so-app"></div>';
     iniciaIcones($('grid'));perfilBuilt=true;
   }
   /* cabeçalho */
@@ -2096,7 +2122,7 @@ function renderPerfil(){
   var skins='—';
   if(cat)skins=n(cat.itens.filter(function(it){return it.k==='skin'&&temId(it.i)}).length);
   setHtml($('pfTiles'),'<div class="tiles t3"><div><b>'+n(total)+'</b><span>Itens que tenho</span></div><div><b>'+skins+'</b><span>Skins que tenho</span></div><div><b>'+n(Object.keys(quero).length)+'</b><span>Desejos</span></div></div>');
-  rkRender();
+  rkRender();renderNuvemCard();
   /* imagens geradas pelo Raika */
   var ims=(raika.imagens||[]).map(function(x){var d=rkImg(x.categoria);return '<figure>'+(d?'<img src="'+d+'" alt="">':'<div class="empty">Carregando imagem...</div>')+'<figcaption>'+esc(ROT_IMG[x.categoria]||x.categoria)+'<button class="ib sm gh" aria-label="Baixar imagem" title="Baixar imagem" onclick="baixarImg(\''+x.categoria+'\')">'+I('download',17)+'</button></figcaption></figure>'}).join('');
   setHtml($('pfImgs'),ims?'<div class="sec-t">Seu armário</div><div class="arm">'+ims+'</div>':(raika.em?'<div class="ns" style="margin:8px 2px 0">O Raika não devolveu imagens nesta consulta.</div>':''));
@@ -2262,9 +2288,129 @@ function bannerUpd(){
   return '<div class="lbanner upd" onclick="irTab(\'perfil\')"><div><div class="lb-t">Nova versão '+esc(e.nova||'')+' disponível</div><div class="lb-s">Toque para ver as novidades e atualizar</div></div><span class="lb-go">'+I('chevron')+'</span></div>';
 }
 
+/* ---------- nuvem: login e sincronização (Supabase) ---------- */
+var aplicandoNuvem=false,nvModo='entrar',nvMsg=null;
+function nuvemMudou(){if(!aplicandoNuvem&&window.Nuvem)Nuvem.agendar()}
+function igualJ(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+var NV_CHAVES_LOCAIS=['vbucks_contas_v1','vbucks_logins_v1','vbucks_tenho_v1','vbucks_quero_v1','vbucks_perfil_v1','vbucks_raika_v1','vbucks_web_dias','vbucks_stq_v1'];
+var adaptadorNuvem={
+  ler:function(){
+    return {
+      contas:contas,logins:logins,tenho:tenho,quero:quero,
+      perfil:{nome:perfil.nome||'',bio:perfil.bio||'',foto:perfil.foto||'',fotoRk:perfil.fotoRk||''},
+      raika:{ids:raika.ids,em:raika.em,epic:raika.epic,resumo:raika.resumo,negado:raika.negado},
+      dias:dias()
+    };
+  },
+  aplicar:function(n){
+    var mudou=false;
+    aplicandoNuvem=true;
+    try{
+      if(n.contas&&!igualJ(n.contas,contas)){contas=n.contas.map(migra);gravar();mudou=true}
+      if(n.logins&&!igualJ(n.logins,logins)){logins=n.logins;gravarLogins();mudou=true}
+      if(n.tenho&&!igualJ(Object.keys(n.tenho).sort(),Object.keys(tenho).sort())){tenho=n.tenho;gravarTenho();mudou=true}
+      if(n.quero&&!igualJ(Object.keys(n.quero).sort(),Object.keys(quero).sort())){quero=n.quero;gravarQuero();mudou=true}
+      if(n.perfil&&(n.perfil.nome||'')+'|'+(n.perfil.bio||'')+'|'+(n.perfil.foto||'')+'|'+(n.perfil.fotoRk||'')!==(perfil.nome||'')+'|'+(perfil.bio||'')+'|'+(perfil.foto||'')+'|'+(perfil.fotoRk||'')){
+        perfil.nome=n.perfil.nome||'';perfil.bio=n.perfil.bio||'';perfil.foto=n.perfil.foto||'';perfil.fotoRk=n.perfil.fotoRk||'';gravarPerfil();mudou=true;
+      }
+      if(n.raika&&!igualJ(n.raika,{ids:raika.ids,em:raika.em,epic:raika.epic,resumo:raika.resumo,negado:raika.negado})){
+        raika.ids=n.raika.ids||[];raika.em=n.raika.em||0;raika.epic=n.raika.epic||'';raika.resumo=n.raika.resumo||null;raika.negado=n.raika.negado||{};
+        recalcSinc();gravarRaika();mudou=true;
+      }
+      if(n.dias&&A&&A.salvarDias&&!igualJ(n.dias,dias())){A.salvarDias(JSON.stringify(n.dias));mudou=true}
+    }finally{aplicandoNuvem=false}
+    if(mudou){tick();renderTudo();atualizaHdPerfil()}
+  }
+};
+function bannerNuvem(){
+  if(window.__WEB__||!window.Nuvem||Nuvem.estado().logado)return '';
+  try{if(localStorage.getItem('vbucks_nv_dispensa'))return ''}catch(e){}
+  return '<div class="lbanner upd" onclick="abrirNuvem()"><div><div class="lb-t">Sincronize com o site</div><div class="lb-s">Entre para ver as mesmas contas no app e no navegador</div></div><button class="ib sm gh" aria-label="Dispensar" title="Dispensar" onclick="event.stopPropagation();dispensaNuvem()">'+I('x',16)+'</button></div>';
+}
+function dispensaNuvem(){try{localStorage.setItem('vbucks_nv_dispensa','1')}catch(e){}renderTudo()}
+function nvRotulo(){
+  var e=Nuvem.estado();
+  if(!e.logado)return {t:'Não conectado',c:''};
+  if(e.status==='sincronizando'||e.status==='entrando')return {t:'Sincronizando...',c:'sync'};
+  if(e.status==='erro')return {t:e.msg||'Erro ao sincronizar',c:'err'};
+  return {t:'Sincronizado'+(e.ultimo?' às '+new Date(e.ultimo).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''),c:'ok'};
+}
+function renderNuvemCard(){
+  var el=$('pfNuvem');if(!el||!window.Nuvem)return;
+  var e=Nuvem.estado(),r=nvRotulo();
+  setHtml(el,'<div class="sec-t">Conta na nuvem</div><div class="nrow" onclick="abrirNuvem()"><div class="nico">'+I('database',20)+'</div><div class="ntxt"><div class="nt">'+(e.logado?esc(e.email):'Entrar para sincronizar')+'</div><div class="ns"><span class="nv-st"><span class="nv-dot '+r.c+'"></span>'+esc(r.t)+'</span></div></div><span class="lb-go">'+I('chevron',18)+'</span></div>');
+}
+function abrirNuvem(){nvMsg=null;nvModo='entrar';renderNuvem();$('mNuvem').classList.remove('gate');abrir('mNuvem')}
+function renderNuvem(){
+  var e=Nuvem.estado(),b=$('nvBody'),gate=document.body.classList.contains('sem-login');
+  $('nvLogo').hidden=!gate;
+  var msg=nvMsg?'<div class="nv-msg '+(nvMsg.ok?'ok':'err')+'">'+esc(nvMsg.t)+'</div>':'';
+  if(e.logado){
+    var r=nvRotulo();
+    b.innerHTML='<div class="m-title">Conta na nuvem</div><div class="m-sub">Seus dados ficam iguais no app e no site.</div>'
+      +'<div class="tiles"><div><b style="font-size:15px;word-break:break-all">'+esc(e.email)+'</b><span>Conectado</span></div><div><b style="font-size:15px">'+esc(r.t)+'</b><span>Situação</span></div></div>'+msg
+      +'<div class="tb-row"><button class="tb pri" onclick="nuvemSincronizar()">'+I('refresh',18)+'Sincronizar agora</button><button class="tb dng" onclick="nuvemSair()">'+I('x',18)+'Sair desta conta</button></div>'
+      +'<div class="cf-nota">Contas, logins, objetivos, coleção e perfil são sincronizados. As senhas do cofre ficam só neste aparelho.</div>';
+    return;
+  }
+  var criar=nvModo==='criar';
+  b.innerHTML='<div class="m-title">'+(criar?'Criar conta':'Entrar')+'</div><div class="m-sub">'+(criar?'Use seu e-mail e uma senha de pelo menos 6 caracteres.':'Entre para ver seus dados em qualquer aparelho.')+'</div>'+msg
+    +'<div class="field"><label>E-mail</label><input id="nvEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" onkeydown="if(event.key===\'Enter\')$(\'nvSenha\').focus()"></div>'
+    +'<div class="field"><label>Senha</label><input id="nvSenha" type="password" autocomplete="'+(criar?'new-password':'current-password')+'" placeholder="Sua senha" onkeydown="if(event.key===\'Enter\')nuvemEnviar()"></div>'
+    +'<div class="tb-row" style="margin-top:6px"><button class="tb pri" id="nvOk" onclick="nuvemEnviar()">'+(criar?'Criar conta':'Entrar')+'</button></div>'
+    +'<div class="nv-links"><button onclick="nvModo=\''+(criar?'entrar':'criar')+'\';nvMsg=null;renderNuvem()">'+(criar?'Já tenho conta':'Criar conta')+'</button>'+(criar?'':'<button onclick="nuvemRecuperar()">Esqueci a senha</button>')+'</div>'
+    +(gate?'':'<div class="cf-nota">Os dados já salvos neste aparelho serão enviados para a conta.</div>');
+}
+function nuvemEnviar(){
+  var em=$('nvEmail').value,se=$('nvSenha').value,btn=$('nvOk');
+  btn.disabled=true;btn.textContent='Aguarde...';
+  var p=nvModo==='criar'?Nuvem.cadastrar(em,se):Nuvem.entrar(em,se);
+  p.then(function(r){
+    if(r.ok){nvMsg=null;saiuDoGate();fechar();renderTudo();toast('Conectado · dados sincronizados');return}
+    nvMsg={t:r.msg||'Não foi possível entrar.',ok:!!r.confirmar};
+    if(r.confirmar)nvModo='entrar';
+    renderNuvem();
+    if($('nvEmail'))$('nvEmail').value=em;
+  });
+}
+function nuvemRecuperar(){
+  var em=$('nvEmail').value;
+  Nuvem.recuperar(em).then(function(r){nvMsg={t:r.msg,ok:r.ok};renderNuvem();$('nvEmail').value=em});
+}
+function nuvemSincronizar(){
+  Nuvem.sincronizar().then(function(r){nvMsg=r.ok?{t:'Tudo sincronizado.',ok:true}:{t:r.msg,ok:false};if($('mNuvem').classList.contains('on'))renderNuvem();if(view==='perfil')renderNuvemCard()});
+}
+function nuvemSair(){
+  confirmar('Sair da conta','Sair desta conta na nuvem?'+(window.__WEB__?' Os dados deste navegador serão apagados (continuam salvos na nuvem).':' Os dados continuam neste aparelho e na nuvem.'),function(){
+    Nuvem.sair().then(function(){
+      if(window.__WEB__){NV_CHAVES_LOCAIS.forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});location.reload();return}
+      fechar();renderTudo();toast('Você saiu da conta na nuvem');
+    });
+  });
+}
+/* site: sem login não aparece nada além da tela de entrada */
+function saiuDoGate(){document.body.classList.remove('sem-login');$('mNuvem').classList.remove('gate')}
+function guardaDoSite(){
+  if(!window.__WEB__)return;
+  if(Nuvem.estado().logado){saiuDoGate();return}
+  document.body.classList.add('sem-login');
+  nvMsg=null;nvModo='entrar';renderNuvem();$('mNuvem').classList.add('gate');abrir('mNuvem');
+}
+function nvAtualizaRotulos(){
+  var el=$('lastUp');
+  if(window.Nuvem){var e=Nuvem.estado();if(e.logado){var r=nvRotulo();el.textContent=r.t+' · '+e.email;el.title=r.t}}
+  if($('mNuvem').classList.contains('on')&&!document.body.classList.contains('sem-login')&&Nuvem.estado().logado)renderNuvem();
+  if(view==='perfil')renderNuvemCard();
+}
+
 /* ---------- inicialização ---------- */
+if(window.__WEB__)document.body.classList.add('web');
 iniciaIcones();
 carregar();
+Nuvem.configurar(adaptadorNuvem);
+Nuvem.ao(nvAtualizaRotulos);
+guardaDoSite();
+if(Nuvem.estado().logado)Nuvem.sincronizar();
 if(A){A.atualizarMissoes();A.carregarLoja();setTimeout(renderTudo,5000)}
 tick();renderTudo();stamp();if(A)rkPoll();
 try{if(A&&A.atualizacaoVerificarSeNecessario&&A.atualizacaoVerificarSeNecessario()){updFase='';updVigia()}}catch(e){}
@@ -2273,6 +2419,8 @@ try{var _dp=A&&A.destinoPendente?A.destinoPendente():'';if(_dp)setTimeout(functi
   var fn=window[nm];if(typeof fn==='function')window[nm]=function(){vib();return fn.apply(this,arguments)};
 });
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&view==='perfil')renderUpd()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&Nuvem.estado().logado)Nuvem.sincronizar()});
+var cicloNv=0;setInterval(function(){cicloNv++;if(cicloNv%3===0&&!document.hidden&&Nuvem.estado().logado)Nuvem.sincronizar()},20000);
 setInterval(tick,1000);
 var cicloBg=0;
 setInterval(function(){
