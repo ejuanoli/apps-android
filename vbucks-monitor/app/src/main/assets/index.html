@@ -243,11 +243,6 @@ img.vb{width:1.1em;height:1.1em;vertical-align:-.2em;display:inline-block;filter
 #mLogin .tiles span{font-size:11px;line-height:1.2}
 .lcard.on{border-color:var(--ok)}
 .lcard>.badge{width:92px;text-align:center;padding:5px 0;flex-shrink:0}
-.lc-bd{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:6px;flex-shrink:0}
-.lc-bd .badge{width:66px;text-align:center;padding:5px 0}
-.lc-bd .badge.vz{visibility:hidden}
-.lc-bd .badge:first-child{transform:translateY(-10px)}.lc-bd .badge:last-child{transform:translateY(10px)}
-.lcard .lc-l .acc-mail{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .tiles b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:20px;color:var(--ac)}
 .fab{background:var(--surf2);border:1px solid var(--border);color:var(--fg)}
@@ -1036,7 +1031,7 @@ function sequencia(id){
 function renderLogin(){
   $('lList').innerHTML=contas.map(function(c){
     var ok=entrou(c.id),s=sequencia(c.id);
-    return '<div class="lcard'+(ok?' on':'')+'" onclick="toggleLogin('+c.id+')">'+avatarConta(c)+'<div class="lc-l"><div class="acc-user"><span class="un">'+esc(c.user)+'</span></div><div class="acc-mail lc-seq">'+(c.nivel?'Nível '+c.nivel+' · ':'')+(s===1?'1 dia seguido':s+' dias seguidos')+'</div></div><span class="lc-bd">'+misSlot(c)+'<span class="badge '+(ok?'ok':'no')+'">'+(ok?'Entrei':'Pendente')+'</span></span></div>';
+    return '<div class="lcard'+(ok?' on':'')+'" onclick="toggleLogin('+c.id+')">'+avatarConta(c)+'<div class="lc-l"><div class="acc-user"><span class="un">'+esc(c.user)+'</span>'+misBadge(c)+'</div><div class="acc-mail lc-seq">'+(c.nivel?'Nível '+c.nivel+' · ':'')+(s===1?'1 dia seguido':s+' dias seguidos')+'</div></div><span class="badge '+(ok?'ok':'no')+'">'+(ok?'Entrei':'Pendente')+'</span></div>';
   }).join('')||'<div class="empty">Sem contas.</div>';
   $('lProg').textContent=feitas()+'/'+contas.length;$('lMis').textContent=totalMissoes();
   tick();renderHoje();if(view==='contas')renderContas();
