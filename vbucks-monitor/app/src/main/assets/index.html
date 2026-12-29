@@ -391,9 +391,9 @@ body[data-v="itens"] #today,body[data-v="explorar"] #today,body[data-v="perfil"]
 /* ---- avatar e nível das contas ---- */
 .acc-row{display:flex;gap:12px;align-items:flex-start}
 .acc-row .acc-head{flex:1;min-width:0}
-.acc-row{align-items:center}
-.acc-st{display:flex;flex-direction:column;gap:6px;width:92px;flex-shrink:0}
-.acc-st .badge{text-align:center;padding:5px 0}
+.acc-bd{margin-left:auto;display:flex;gap:6px;flex-shrink:0}
+.acc-bd .badge{width:72px;text-align:center;padding:3px 0}
+.acc-bd .badge.vz{visibility:hidden}
 .av{position:relative;width:46px;height:46px;border-radius:50%;background:var(--avc,#3da0ff);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;flex-shrink:0;margin:2px 0 8px}
 .av em{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-style:normal;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:.04em;line-height:1;padding:2px 5px;border-radius:7px;background:var(--surf);color:var(--gold);border:1px solid var(--gold);white-space:nowrap}
 .av.lg{width:54px;height:54px;font-size:26px;margin:0 0 6px}
@@ -1016,6 +1016,8 @@ function misBadge(c){
   var m=mis(c);if(!m)return '';
   return ' <span class="badge '+(m>=MIS_ALERTA?'no':'wait')+'">'+m+(m===1?' missão':' missões')+'</span>';
 }
+/* selo de missões sempre ocupa o mesmo lugar (vazio quando não há), para o Entrei/Pendente e as missões alinharem entre os cartões */
+function misSlot(c){var m=mis(c);if(!m)return '<span class="badge vz">0</span>';return '<span class="badge '+(m>=MIS_ALERTA?'no':'wait')+'">'+m+(m===1?' missão':' missões')+'</span>'}
 function alertaBanner(){
   var l=contasComAlerta();if(!l.length)return '';
   return '<div class="lbanner alert"><div><div class="lb-t">'+(l.length===1?'1 conta com ':l.length+' contas com ')+MIS_ALERTA+' ou mais missões</div><div class="lb-s">'+l.map(function(c){return esc(c.user)}).join(', ')+'</div></div></div>';
@@ -1103,7 +1105,7 @@ function renderContas(){
       var lj=lojaDe(r.m.nome);if(lj)det+=' · à venda hoje por '+n(lj.preco);
       return '<div class="meta"><div class="meta-top"><b>'+esc(r.m.nome||'Skin')+' · '+n(r.preco)+'</b><span class="badge '+st[0]+'">'+st[1]+'</span></div><small>Sai em '+fmtData(r.m.data)+(r.dd!=null&&r.dd>=0?' ('+r.dd+' dias)':'')+' · '+det+'</small>'+(r.st==='saiu'?'':'<div class="bar"><i style="width:'+pct+'%"></i></div>')+'</div>';
     }).join('');
-    h+='<div class="acc" data-id="'+c.id+'" style="--avc:'+corConta(c)+'" onclick="abrirAj('+c.id+')"><div class="acc-row">'+avatarConta(c)+'<div class="acc-head"><div class="acc-user"><span class="un">'+esc(c.user)+'</span></div><div class="acc-r2"><div class="acc-mail">'+(c.tag?'<span class="badge tg">'+esc(c.tag)+'</span> ':'')+esc(c.mail)+'</div><div class="acc-vb"><b>'+GEM+n(total)+'</b></div></div></div><div class="acc-st"><span class="badge '+(entrou(c.id)?'ok':'no')+'">'+(entrou(c.id)?'Entrei':'Pendente')+'</span>'+misBadge(c)+'</div></div>'
+    h+='<div class="acc" data-id="'+c.id+'" style="--avc:'+corConta(c)+'" onclick="abrirAj('+c.id+')"><div class="acc-row">'+avatarConta(c)+'<div class="acc-head"><div class="acc-user"><span class="un">'+esc(c.user)+'</span><span class="acc-bd"><span class="badge '+(entrou(c.id)?'ok':'no')+'">'+(entrou(c.id)?'Entrei':'Pendente')+'</span>'+misSlot(c)+'</span></div><div class="acc-r2"><div class="acc-mail">'+(c.tag?'<span class="badge tg">'+esc(c.tag)+'</span> ':'')+esc(c.mail)+'</div><div class="acc-vb"><b>'+GEM+n(total)+'</b></div></div></div></div>'
       +'<div class="cells"><div><span>Previsão</span><b>'+GEM+n(previsaoTotal(c))+'</b></div><div><span>Dias</span><b>'+(dd==null?'—':dd)+'</b></div></div>'
       +(c.obs?'<div class="obs">'+I('note',14)+'<span>'+esc(c.obs)+'</span></div>':'')
       +(metas?'<div class="metas">'+metas+'</div>':'')
