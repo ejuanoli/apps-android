@@ -174,7 +174,7 @@ await t('tempo real: o que um aparelho muda aparece no outro na próxima verific
   x.estado.contas.push(conta(77, 'Nova_do_site', 5));
   tempo(); await x.N.sincronizar();
   const antes = y.estado.contas.length;
-  await y.N.verificar();
+  await y.N.verificar(); await y.N.verificar(); // a primeira vê a mudança, a segunda a confirma e sincroniza
   assert.strictEqual(y.estado.contas.length, antes + 1);
   assert.ok(y.estado.contas.some((k) => k.id === 77));
   const f = fetchFalso; let chamadas = [];
