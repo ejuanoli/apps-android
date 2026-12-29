@@ -13,8 +13,8 @@ Tudo fica **só no aparelho**: contas, observações, objetivos, coleção e sen
 - **Itens**: catálogo completo do jogo (sem preços), com lista de desejos.
 - **Perfil**: foto, conta Epic lida pelo [Raika Checker](https://api.raika.gg/docs) (a chave fica só no aparelho) e imagens do armário.
 - **Senhas**: cofre criptografado (Android Keystore), liberado só com o PIN, padrão ou biometria do aparelho, fora de qualquer backup.
-- **Nuvem (Supabase)**: login por e-mail e senha em *Perfil › Conta na nuvem*. Contas, logins, objetivos, coleção, lista de desejos e perfil ficam iguais no app e no [site espelho](https://ejuanoli.github.io/vbucks_monitor/). Veja [supabase/LEIA-ME.md](supabase/LEIA-ME.md).
-- **Atualização dentro do app**: o botão em *Perfil › Aplicativo* consulta a última release deste repositório, baixa o APK e abre o instalador.
+- **Nuvem (Supabase)**: login por usuário (ou e-mail) e senha, guardados numa tabela SQL do Supabase (sem e-mail de confirmação), em *Perfil › Conta na nuvem*. Contas, logins, objetivos, coleção, lista de desejos e perfil ficam iguais no app e no [site espelho](https://ejuanoli.github.io/vbucks_monitor/). Veja [supabase/LEIA-ME.md](supabase/LEIA-ME.md).
+- **Atualização dentro do app**: o botão **Procurar atualização** (no fim da tela Contas e em *Perfil › Atualização do app*) consulta a última release deste repositório, baixa o APK e abre o instalador.
 
 ## Instalar
 

@@ -143,7 +143,7 @@ public class Atualizador {
 
     static boolean verificarSeNecessario(Context c) {
         long ult = Alarms.prefs(c).getLong("updVerificadoEm", 0);
-        if (System.currentTimeMillis() - ult < 12L * 3600000L) return false;
+        if (System.currentTimeMillis() - ult < 3L * 3600000L) return false;
         verificar(c);
         return true;
     }

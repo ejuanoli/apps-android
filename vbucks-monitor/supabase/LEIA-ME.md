@@ -1,21 +1,34 @@
 # Supabase do V-Bucks Monitor
 
-O app e o site guardam as contas na nuvem pelo Supabase (projeto `otytppcftpqtdpmfxkic`), com **login por e-mail e senha** (Supabase Auth). Cada pessoa só enxerga os próprios dados (segurança por linha, RLS).
+O app e o site guardam as contas na nuvem pelo Supabase (projeto `otytppcftpqtdpmfxkic`). O login é feito **numa tabela SQL do próprio banco**, com **usuário (ou e-mail) e senha**, e **não envia e-mail de confirmação**.
 
 ## Preparar o banco (uma vez)
 
 1. Abra o Supabase > **SQL Editor** > **New query**.
-2. Cole o conteúdo de [`vbm_schema.sql`](vbm_schema.sql) e clique em **Run**.
+2. Cole o conteúdo de [`vbm_auth.sql`](vbm_auth.sql) e clique em **Run**.
 
-Isso cria a tabela `vbm_documentos` com a política que limita cada usuário às próprias linhas. Pode rodar de novo sem problema.
+Pode rodar de novo sem problema. Enquanto o SQL não for executado, o app e o site avisam "O banco ainda não foi preparado".
 
-Enquanto o SQL não for executado, o login funciona, mas a sincronização mostra "O banco ainda não foi preparado".
+> Se você chegou a rodar o arquivo antigo `vbm_schema.sql` (login pelo Supabase Auth), pode apagar a tabela dele: `drop table if exists public.vbm_documentos;`. Ela não é mais usada.
 
-## Cadastro e confirmação de e-mail
+## Como o login funciona
 
-Por padrão o Supabase exige confirmar o e-mail: a pessoa cria a conta, recebe uma mensagem e toca no link antes de entrar. Para dispensar a confirmação (uso pessoal), desligue em **Authentication > Providers > Email > Confirm email**.
+- `vbm_usuarios`: usuário (e-mail ou nome, sem diferenciar maiúsculas) e a senha **somente como hash bcrypt**. A senha em si nunca é guardada.
+- `vbm_sessoes`: ao entrar, o banco gera um token aleatório (guardamos só o hash dele) que vale por 90 dias.
+- `vbm_dados`: os dados de cada usuário (um documento por chave).
+- As três tabelas ficam **fechadas** (segurança por linha ligada e sem nenhuma política): ninguém lê nem altera nada diretamente. O app e o site só chamam as funções `vbm_registrar`, `vbm_entrar`, `vbm_sair`, `vbm_trocar_senha`, `vbm_ler` e `vbm_gravar`, que conferem o token e só devolvem os dados do dono.
+- Depois de **5 senhas erradas** a conta trava por 10 minutos.
+- Trocar a senha pelo app (Perfil › Conta na nuvem › Trocar a senha) desconecta os outros aparelhos.
 
-Para conferir o que o Supabase está exigindo: `https://otytppcftpqtdpmfxkic.supabase.co/auth/v1/settings` (campo `mailer_autoconfirm`).
+## Esqueci a senha
+
+Como não há e-mail, a senha é redefinida por quem tem acesso ao projeto, no **SQL Editor**:
+
+```sql
+select public.vbm_admin_redefinir('seu_usuario', 'nova senha');
+```
+
+Essa função não pode ser chamada pelo app nem pelo site (só pelo SQL Editor). Ela também desconecta todos os aparelhos daquele usuário.
 
 ## O que é sincronizado
 
@@ -32,11 +45,15 @@ Para conferir o que o Supabase está exigindo: `https://otytppcftpqtdpmfxkic.sup
 
 ## Chave `anon`
 
-A chave que aparece em `nuvem.js` é a chave pública (`anon`) do projeto: ela é feita para ficar no navegador. Quem protege os dados é a política da tabela, não o sigilo da chave. **Nunca** coloque a chave `service_role` no app ou no site.
+A chave que aparece em `nuvem.js` é a chave pública (`anon`) do projeto: ela é feita para ficar no navegador. Quem protege os dados são as funções do banco, não o sigilo da chave. **Nunca** coloque a chave `service_role` no app ou no site.
 
 ## Testes
 
+Os testes rodam o **mesmo SQL** num Postgres em memória (PGlite):
+
 ```bash
-node supabase/teste-nuvem.js          # sincronização entre dois aparelhos, conflito e token vencido
-node site/build-site.js /tmp/site && node supabase/servidor-teste.js /tmp/site   # site contra um Supabase simulado em http://localhost:5190
+cd supabase
+npm i
+npm test            # login, bloqueio, isolamento entre usuários, sessões, e o cliente nuvem.js com dois aparelhos
+node ../site/build-site.js /tmp/site && node servidor-teste.mjs /tmp/site   # site contra o banco de teste, em http://localhost:5190
 ```

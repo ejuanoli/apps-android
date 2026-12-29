@@ -1,0 +1,13 @@
+{
+  "name": "vbucks-monitor-supabase-testes",
+  "private": true,
+  "type": "module",
+  "description": "Testes do login e da sincronização contra um Postgres em memória (PGlite) com o mesmo SQL do Supabase.",
+  "scripts": {
+    "test": "node teste-sql.mjs && node teste-nuvem.mjs",
+    "servidor": "node servidor-teste.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0"
+  }
+}
