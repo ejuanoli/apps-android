@@ -416,6 +416,7 @@
     dot.className = 'dot ' + cls;
     tx.textContent = cls === 'sync' ? 'Sincronizando…' : cls === 'err' ? (e.msg || 'Erro ao sincronizar') : 'Sincronizado' + (e.ultimo ? ' às ' + new Date(e.ultimo).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '');
     $('#sync').title = cls === 'err' ? e.msg : '';
+    $('#sync').hidden = cls !== 'err'; // só aparece se der erro
   }
 
   /* perfil (nome e foto) vem do aplicativo; o site só mostra, nunca altera */
