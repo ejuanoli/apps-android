@@ -9,7 +9,7 @@ html:not([data-logado="1"]) #app{display:none}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-img.vb{width:1.15em;height:1.15em;vertical-align:-.2em}
+img.vb{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.4em;flex:none}
 .num{font-variant-numeric:tabular-nums}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 
