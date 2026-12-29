@@ -1222,7 +1222,7 @@ function renderMissoes(){
 /* ---------- aba Loja (Fortnite-API) ---------- */
 var filtroTenho='todos',catSel='',secaoSel='',buscaLoja='',limiteLoja=30,lojaSel=null,ordemLoja='logica',soSaldo=false,soSaindo=false,lojaBuilt=false;
 function loja(){try{var s=A?A.loja():'';return s?JSON.parse(s):null}catch(e){return null}}
-function lojaDe(nome){var L=loja();if(!L||!nome)return null;return L.itens.filter(function(i){return i.nome.toLowerCase()===String(nome).toLowerCase()})[0]||null}
+function lojaDe(nome){return null} // a loja saiu do app: sem consulta pesada a cada desenho
 function cor(h,p){return /^[0-9a-fA-F]{6,8}$/.test(h||'')?'#'+h.slice(0,6):p}
 var RAR={'lendário':'#f5a623','épico':'#b45cf0','raro':'#3da0ff','incomum':'#5fd35f','comum':'#9aa7b5','legendary':'#f5a623','epic':'#b45cf0','rare':'#3da0ff','uncommon':'#5fd35f','common':'#9aa7b5'};
 function rar(i){return RAR[(i.raridade||'').toLowerCase()]||cor(i.cor1,'#3da0ff')}
@@ -1522,9 +1522,16 @@ function renderTudo(){
 document.querySelectorAll('.vt').forEach(function(b){
   b.addEventListener('click',function(){
     if(view===b.dataset.v){$('scroller').scrollTo({top:0,behavior:'smooth'});return}
-    view=b.dataset.v;ordenando=false;lojaBuilt=false;itensBuilt=false;exBuilt=false;perfilBuilt=false;$('grid')._h=null;$('grid').classList.add('anim');setTimeout(function(){$('grid').classList.remove('anim')},700);
+    /* a barra responde na hora; a tela nova é montada no quadro seguinte (não trava o toque) */
     document.querySelectorAll('.vt').forEach(function(x){x.classList.toggle('active',x===b)});
-    renderTudo();$('scroller').scrollTop=0;
+    view=b.dataset.v;ordenando=false;lojaBuilt=false;itensBuilt=false;exBuilt=false;perfilBuilt=false;$('grid')._h=null;
+    $('scroller').scrollTop=0;
+    var alvo=view;
+    requestAnimationFrame(function(){setTimeout(function(){
+      if(view!==alvo)return;
+      $('grid').classList.add('anim');setTimeout(function(){$('grid').classList.remove('anim')},500);
+      renderTudo();
+    },0)});
   });
 });
 function atualizar(){
@@ -2109,7 +2116,7 @@ function rkImg(cat){
   return '';
 }
 function renderPerfil(){
-  var cat=catalogo();pedirCatalogo(false);
+  var cat=null; // o catálogo de itens saiu do app: o Perfil abre sem carregar nada pesado
   if(!perfilBuilt||!$('pfHero')){
     $('grid')._h=null;
     $('grid').innerHTML='<div id="pfHero"></div><div id="pfTiles"></div><div class="sec-t so-app">Atualização do app</div><div id="pfUpd" class="so-app"></div><div id="pfNuvem"></div>'
@@ -2163,10 +2170,9 @@ function renderPerfil(){
     return '<div class="nrow" onclick="abrirLoja('+x[1]+')"><div class="nimg">'+pic(i,'')+'</div><div class="ntxt"><div class="nt">'+esc(i.nome)+'</div><div class="ns">'+GEM+' '+n(i.preco)+(d!=null?' · '+(d<=1?'último dia':'sai em '+d+' dias'):'')+'</div></div><span class="lb-go">'+I('chevron',18)+'</span></div>';
   }).join('')+'</div>':'');
   /* lista de desejos */
-  var ds=cat?Object.keys(quero).map(function(id){return CAT_MAP[id]}).filter(Boolean):[];
-  REF.des=ds;
-  setHtml($('pfDes'),'<div class="sec-t">Lista de desejos ('+Object.keys(quero).length+')</div>'+(ds.length?'<div class="cg">'+ds.map(function(it,k){return ciCard(it,'des',k)}).join('')+'</div>':'<div class="empty">'+(Object.keys(quero).length&&!cat?'Carregando o catálogo...':'Marque o coração nos itens da aba Itens para montar sua lista.')+'</div>'));
-  iniciaIcones($('grid'));
+  var ds=[];REF.des=ds;
+  if(0)setHtml($('pfDes'),'<div class="sec-t">Lista de desejos ('+Object.keys(quero).length+')</div>'+(ds.length?'<div class="cg">'+ds.map(function(it,k){return ciCard(it,'des',k)}).join('')+'</div>':'<div class="empty">'+(Object.keys(quero).length&&!cat?'Carregando o catálogo...':'Marque o coração nos itens da aba Itens para montar sua lista.')+'</div>'));
+  setHtml($('pfDes'),'');iniciaIcones($('grid'));
 }
 
 /* ---------- Raika (uma conta Epic): só consulta quando o usuário toca em atualizar ---------- */
