@@ -181,6 +181,22 @@ await t('tempo real: o que um aparelho muda aparece no outro na próxima verific
   await y.N.verificar(); // nada mudou: não deve baixar nada
 });
 
+await t('alteração feita durante uma sincronização não é desfeita (clicar Pendente→Entrei→Pendente rápido)', async () => {
+  const x = aparelho(vazio);
+  assert.strictEqual((await x.N.entrar('edu@exemplo.com', 'novasenha1')).ok, true);
+  await x.N.sincronizar();
+  x.estado.contas.push(conta(901, 'Primeira', 1));
+  tempo();
+  gancho.aposLer = async () => { x.estado.contas.push(conta(902, 'Durante_o_envio', 2)); }; // usuário mexe com a rede em andamento
+  assert.strictEqual((await x.N.sincronizar()).ok, true);
+  assert.ok(x.estado.contas.some((k) => k.id === 902), 'a alteração feita durante a sincronização foi perdida');
+  tempo(); await x.N.sincronizar();
+  const y = aparelho(vazio);
+  assert.strictEqual((await y.N.entrar('edu@exemplo.com', 'novasenha1')).ok, true);
+  await y.N.sincronizar();
+  assert.ok(y.estado.contas.some((k) => k.id === 902) && y.estado.contas.some((k) => k.id === 901));
+});
+
 await t('sair apaga a sessão, derruba o token no banco e o aparelho deixa de sincronizar', async () => {
   const antes = (await db.query('select count(*)::int as n from public.vbm_sessoes')).rows[0].n;
   await A.N.sair();

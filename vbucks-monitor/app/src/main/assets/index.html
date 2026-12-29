@@ -391,6 +391,9 @@ body[data-v="itens"] #today,body[data-v="explorar"] #today,body[data-v="perfil"]
 /* ---- avatar e nível das contas ---- */
 .acc-row{display:flex;gap:12px;align-items:flex-start}
 .acc-row .acc-head{flex:1;min-width:0}
+.acc-row{align-items:center}
+.acc-st{display:flex;flex-direction:column;gap:6px;width:92px;flex-shrink:0}
+.acc-st .badge{text-align:center;padding:5px 0}
 .av{position:relative;width:46px;height:46px;border-radius:50%;background:var(--avc,#3da0ff);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;flex-shrink:0;margin:2px 0 8px}
 .av em{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-style:normal;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:.04em;line-height:1;padding:2px 5px;border-radius:7px;background:var(--surf);color:var(--gold);border:1px solid var(--gold);white-space:nowrap}
 .av.lg{width:54px;height:54px;font-size:26px;margin:0 0 6px}
@@ -469,7 +472,7 @@ body[data-v="itens"] #today,body[data-v="explorar"] #today,body[data-v="perfil"]
 .updc.ok .updc-i{background:rgba(34,197,94,.15);color:var(--ok,#22c55e)}.updc.err .updc-i{background:rgba(229,72,77,.15);color:var(--no)}
 .updc-t{display:flex;flex-direction:column;gap:2px;min-width:0}.updc-t b{font-size:15px}.updc-t span{font-size:12px;color:var(--muted);line-height:1.4}
 .updc-i.spin svg,.updc-b.spin svg{animation:spin .8s linear infinite}
-.updc-b{width:100%;justify-content:center}.updc-b:disabled{opacity:.7}
+.updc-b{width:100%;justify-content:center}.updc-s{background:var(--surf2)}.updc-b:disabled{opacity:.7}
 .updc .upd-notas{margin:0}.updc .bar{margin:2px 0}
 .upd-box{background:var(--surf);border:1px solid var(--ac);border-radius:16px;padding:14px;margin-top:8px}
 .upd-box .bar{margin:10px 0 4px}
@@ -1100,7 +1103,7 @@ function renderContas(){
       var lj=lojaDe(r.m.nome);if(lj)det+=' · à venda hoje por '+n(lj.preco);
       return '<div class="meta"><div class="meta-top"><b>'+esc(r.m.nome||'Skin')+' · '+n(r.preco)+'</b><span class="badge '+st[0]+'">'+st[1]+'</span></div><small>Sai em '+fmtData(r.m.data)+(r.dd!=null&&r.dd>=0?' ('+r.dd+' dias)':'')+' · '+det+'</small>'+(r.st==='saiu'?'':'<div class="bar"><i style="width:'+pct+'%"></i></div>')+'</div>';
     }).join('');
-    h+='<div class="acc" data-id="'+c.id+'" style="--avc:'+corConta(c)+'" onclick="abrirAj('+c.id+')"><div class="acc-row">'+avatarConta(c)+'<div class="acc-head"><div class="acc-user"><span class="un">'+esc(c.user)+'</span><span class="badge '+(entrou(c.id)?'ok':'no')+'">'+(entrou(c.id)?'Entrei':'Pendente')+'</span>'+misBadge(c)+'</div><div class="acc-r2"><div class="acc-mail">'+(c.tag?'<span class="badge tg">'+esc(c.tag)+'</span> ':'')+esc(c.mail)+'</div><div class="acc-vb"><b>'+GEM+n(total)+'</b></div></div></div></div>'
+    h+='<div class="acc" data-id="'+c.id+'" style="--avc:'+corConta(c)+'" onclick="abrirAj('+c.id+')"><div class="acc-row">'+avatarConta(c)+'<div class="acc-head"><div class="acc-user"><span class="un">'+esc(c.user)+'</span></div><div class="acc-r2"><div class="acc-mail">'+(c.tag?'<span class="badge tg">'+esc(c.tag)+'</span> ':'')+esc(c.mail)+'</div><div class="acc-vb"><b>'+GEM+n(total)+'</b></div></div></div><div class="acc-st"><span class="badge '+(entrou(c.id)?'ok':'no')+'">'+(entrou(c.id)?'Entrei':'Pendente')+'</span>'+misBadge(c)+'</div></div>'
       +'<div class="cells"><div><span>Previsão</span><b>'+GEM+n(previsaoTotal(c))+'</b></div><div><span>Dias</span><b>'+(dd==null?'—':dd)+'</b></div></div>'
       +(c.obs?'<div class="obs">'+I('note',14)+'<span>'+esc(c.obs)+'</span></div>':'')
       +(metas?'<div class="metas">'+metas+'</div>':'')
@@ -2271,6 +2274,7 @@ function renderTudoUpd(){
 }
 function updVerificar(){
   if(!A||!A.atualizacaoVerificar){toast('Disponível no app instalado');return}
+  if(updEstado().fase==='verificando'){toast('Já estou procurando...');return}
   updFechado=false;A.atualizacaoVerificar();updFase='';updVigia();renderUpd();
 }
 function updAcao(){
@@ -2299,15 +2303,16 @@ function renderUpd(){
     else if(f==='erro'){cls+=' err';corpo+='<div class="ns" style="color:var(--no)">'+esc(e.msg||'')+'</div>';btn=B('refresh','Tentar de novo','updVerificar()')}
     else btn=B('download','Baixar e instalar','updAcao()');
   }else if(f==='verificando'){
-    spin=true;tit='Procurando atualização…';sub='Versão instalada: '+esc(v);btn=B('refresh','Procurando…','',true);
+    spin=true;tit='Procurando atualização…';sub='Versão instalada: '+esc(v);btn='';
   }else if(f==='atualizado'){
-    cls=' ok';ico='check';tit='Seu app está atualizado';sub=esc(e.msg||'Você está na versão mais recente')+' · '+esc(v);btn=B('refresh','Procurar de novo','updVerificar()');
+    cls=' ok';ico='check';tit='Seu app está atualizado';sub=esc(e.msg||'Você está na versão mais recente')+' · '+esc(v);btn='';
   }else if(f==='erro'){
-    cls=' err';tit='Não foi possível verificar';sub=esc(e.msg||'Confira a internet e tente de novo.');btn=B('refresh','Tentar de novo','updVerificar()');
+    cls=' err';tit='Não foi possível verificar';sub=esc(e.msg||'Confira a internet e tente de novo.');btn='';
   }else{
-    tit='Atualizações do app';sub='Versão instalada: '+esc(v)+'. Quando houver uma nova, ela baixa e abre o instalador sozinha.';btn=B('refresh','Procurar atualização','updVerificar()');
+    tit='Atualizações do app';sub='Versão instalada: '+esc(v)+'. Quando houver uma nova, ela baixa e abre o instalador sozinha.';btn='';
   }
-  setHtml(el,'<div class="updc'+cls+'"><div class="updc-h"><div class="updc-i'+(spin?' spin':'')+'">'+I(ico,22)+'</div><div class="updc-t"><b>'+tit+'</b><span>'+sub+'</span></div></div>'+corpo+btn+'</div>');
+  var busca='<button class="tb updc-b updc-s'+(f==='verificando'?' spin':'')+'" onclick="updVerificar()"'+(f==='baixando'?' disabled':'')+'>'+I('refresh',18)+'Procurar atualizações</button>';
+  setHtml(el,'<div class="updc'+cls+'"><div class="updc-h"><div class="updc-i'+(spin?' spin':'')+'">'+I(ico,22)+'</div><div class="updc-t"><b>'+tit+'</b><span>'+sub+'</span></div></div>'+corpo+btn+busca+'</div>');
 }
 function bannerUpd(){
   return '';
