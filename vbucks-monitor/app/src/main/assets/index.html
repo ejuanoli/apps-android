@@ -243,7 +243,9 @@ img.vb{width:1.1em;height:1.1em;vertical-align:-.2em;display:inline-block;filter
 #mLogin .tiles span{font-size:11px;line-height:1.2}
 .lcard.on{border-color:var(--ok)}
 .lcard>.badge{width:92px;text-align:center;padding:5px 0;flex-shrink:0}
-.lcard .acc-bd .badge{padding:5px 0}
+.lc-bd{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.lc-bd .badge{width:92px;text-align:center;padding:5px 0}
+.lcard .lc-l .acc-mail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .tiles b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:20px;color:var(--ac)}
 .fab{background:var(--surf2);border:1px solid var(--border);color:var(--fg)}
@@ -393,7 +395,7 @@ body[data-v="itens"] #today,body[data-v="explorar"] #today,body[data-v="perfil"]
 .acc-row{display:flex;gap:12px;align-items:flex-start}
 .acc-row .acc-head{flex:1;min-width:0}
 .acc-bd{margin-left:auto;display:flex;gap:6px;flex-shrink:0}
-.acc-bd .badge{width:72px;text-align:center;padding:3px 0}
+.acc-bd .badge{width:66px;text-align:center;padding:3px 0}
 .acc-bd .badge.vz{visibility:hidden}
 .av{position:relative;width:46px;height:46px;border-radius:50%;background:var(--avc,#3da0ff);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;flex-shrink:0;margin:2px 0 8px}
 .av em{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-style:normal;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:.04em;line-height:1;padding:2px 5px;border-radius:7px;background:var(--surf);color:var(--gold);border:1px solid var(--gold);white-space:nowrap}
@@ -1032,7 +1034,7 @@ function sequencia(id){
 function renderLogin(){
   $('lList').innerHTML=contas.map(function(c){
     var ok=entrou(c.id),s=sequencia(c.id);
-    return '<div class="lcard'+(ok?' on':'')+'" onclick="toggleLogin('+c.id+')">'+avatarConta(c)+'<div class="lc-l"><div class="acc-user"><span class="un">'+esc(c.user)+'</span></div><div class="acc-mail lc-seq">'+(c.nivel?'Nível '+c.nivel+' · ':'')+(s===1?'1 dia seguido':s+' dias seguidos')+'</div></div><span class="acc-bd"><span class="badge '+(ok?'ok':'no')+'">'+(ok?'Entrei':'Pendente')+'</span>'+misSlot(c)+'</span></div>';
+    return '<div class="lcard'+(ok?' on':'')+'" onclick="toggleLogin('+c.id+')">'+avatarConta(c)+'<div class="lc-l"><div class="acc-user"><span class="un">'+esc(c.user)+'</span></div><div class="acc-mail lc-seq">'+(c.nivel?'Nível '+c.nivel+' · ':'')+(s===1?'1 dia seguido':s+' dias seguidos')+'</div></div><span class="lc-bd">'+misBadge(c).trim()+'<span class="badge '+(ok?'ok':'no')+'">'+(ok?'Entrei':'Pendente')+'</span></span></div>';
   }).join('')||'<div class="empty">Sem contas.</div>';
   $('lProg').textContent=feitas()+'/'+contas.length;$('lMis').textContent=totalMissoes();
   tick();renderHoje();if(view==='contas')renderContas();
@@ -1106,7 +1108,7 @@ function renderContas(){
       var lj=lojaDe(r.m.nome);if(lj)det+=' · à venda hoje por '+n(lj.preco);
       return '<div class="meta"><div class="meta-top"><b>'+esc(r.m.nome||'Skin')+' · '+n(r.preco)+'</b><span class="badge '+st[0]+'">'+st[1]+'</span></div><small>Sai em '+fmtData(r.m.data)+(r.dd!=null&&r.dd>=0?' ('+r.dd+' dias)':'')+' · '+det+'</small>'+(r.st==='saiu'?'':'<div class="bar"><i style="width:'+pct+'%"></i></div>')+'</div>';
     }).join('');
-    h+='<div class="acc" data-id="'+c.id+'" style="--avc:'+corConta(c)+'" onclick="abrirAj('+c.id+')"><div class="acc-row">'+avatarConta(c)+'<div class="acc-head"><div class="acc-user"><span class="un">'+esc(c.user)+'</span><span class="acc-bd"><span class="badge '+(entrou(c.id)?'ok':'no')+'">'+(entrou(c.id)?'Entrei':'Pendente')+'</span>'+misSlot(c)+'</span></div><div class="acc-r2"><div class="acc-mail">'+(c.tag?'<span class="badge tg">'+esc(c.tag)+'</span> ':'')+esc(c.mail)+'</div><div class="acc-vb"><b>'+GEM+n(total)+'</b></div></div></div></div>'
+    h+='<div class="acc" data-id="'+c.id+'" style="--avc:'+corConta(c)+'" onclick="abrirAj('+c.id+')"><div class="acc-row">'+avatarConta(c)+'<div class="acc-head"><div class="acc-user"><span class="un">'+esc(c.user)+'</span><span class="acc-bd">'+misSlot(c)+'<span class="badge '+(entrou(c.id)?'ok':'no')+'">'+(entrou(c.id)?'Entrei':'Pendente')+'</span></span></div><div class="acc-r2"><div class="acc-mail">'+(c.tag?'<span class="badge tg">'+esc(c.tag)+'</span> ':'')+esc(c.mail)+'</div><div class="acc-vb"><b>'+GEM+n(total)+'</b></div></div></div></div>'
       +'<div class="cells"><div><span>Previsão</span><b>'+GEM+n(previsaoTotal(c))+'</b></div><div><span>Dias</span><b>'+(dd==null?'—':dd)+'</b></div></div>'
       +(c.obs?'<div class="obs">'+I('note',14)+'<span>'+esc(c.obs)+'</span></div>':'')
       +(metas?'<div class="metas">'+metas+'</div>':'')
