@@ -246,7 +246,8 @@ img.vb{width:1.1em;height:1.1em;vertical-align:-.2em;display:inline-block;filter
 .lc-bd{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:6px;flex-shrink:0}
 .lc-bd .badge{width:66px;text-align:center;padding:5px 0}
 .lc-bd .badge.vz{visibility:hidden}
-.lcard .lc-l .acc-mail{white-space:normal;line-height:1.3}
+.lc-bd .badge:first-child{transform:translateY(-10px)}.lc-bd .badge:last-child{transform:translateY(10px)}
+.lcard .lc-l .acc-mail{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .tiles b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:20px;color:var(--ac)}
 .fab{background:var(--surf2);border:1px solid var(--border);color:var(--fg)}
