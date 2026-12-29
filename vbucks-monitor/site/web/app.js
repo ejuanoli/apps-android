@@ -409,13 +409,22 @@
       if (document.documentElement.dataset.logado === '1') { document.documentElement.dataset.logado = '0'; if (e.msg) msg('#aMsg', e.msg); }
       return;
     }
-    $('#menuNome').textContent = e.usuario; $('#menuAv').textContent = (e.usuario || '?').charAt(0).toUpperCase();
+    $('#menuNome').textContent = (perfil && perfil.nome) || e.usuario; fotoMenu(e.usuario);
     $('#dropUser').textContent = e.usuario; $('#dropMail').textContent = e.email || 'sem e-mail cadastrado';
     var dot = $('#syncDot'), tx = $('#syncTxt');
     var cls = e.status === 'sincronizando' || e.status === 'entrando' ? 'sync' : e.status === 'erro' ? 'err' : 'ok';
     dot.className = 'dot ' + cls;
     tx.textContent = cls === 'sync' ? 'Sincronizando…' : cls === 'err' ? (e.msg || 'Erro ao sincronizar') : 'Sincronizado' + (e.ultimo ? ' às ' + new Date(e.ultimo).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '');
     $('#sync').title = cls === 'err' ? e.msg : '';
+  }
+
+  /* perfil (nome e foto) vem do aplicativo; o site só mostra, nunca altera */
+  var KP = 'vbucks_perfil_v1', perfil = {};
+  try { perfil = JSON.parse(localStorage.getItem(KP) || '{}') || {}; } catch (x) { perfil = {}; }
+  function fotoMenu(usuario) {
+    var av = $('#menuAv'), f = perfil.foto || '';
+    if (f && f.indexOf('data:image/') === 0) { av.textContent = ''; av.style.backgroundImage = 'url("' + f + '")'; av.classList.add('foto'); }
+    else { av.style.backgroundImage = ''; av.classList.remove('foto'); av.textContent = ((perfil.nome || usuario || '?').charAt(0)).toUpperCase(); }
   }
 
   var menu = $('#drop');
@@ -429,7 +438,7 @@
     else if (m === 'usuario') { var s = Nuvem.estado(); $('#uUser').value = s.usuario; $('#uMail').value = s.email; $('#uPass').value = ''; msg('#uMsg', null); $('#dUsuario').showModal(); }
     else if (m === 'senha') { $('#sAtual').value = ''; $('#sNova').value = ''; msg('#sMsg', null); $('#dSenha').showModal(); }
     else if (m === 'backup') { $('#bTxt').value = JSON.stringify({ contas: contas }); $('#dBackup').showModal(); }
-    else if (m === 'sair') confirmar('Sair da conta', 'Os dados deste navegador serão apagados (continuam salvos na nuvem).', function () { Nuvem.sair().then(function () { [KC, KL, KD, KU].forEach(function (k) { localStorage.removeItem(k); }); location.reload(); }); });
+    else if (m === 'sair') confirmar('Sair da conta', 'Os dados deste navegador serão apagados (continuam salvos na nuvem).', function () { Nuvem.sair().then(function () { [KC, KL, KD, KU, KP].forEach(function (k) { localStorage.removeItem(k); }); location.reload(); }); });
   });
   $('#fUsuario').addEventListener('submit', function (e) {
     if (e.submitter && e.submitter.value !== 'ok') return;
@@ -455,13 +464,14 @@
   /* ---------- integração com a nuvem ---------- */
   function igual(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
   var adaptador = {
-    ler: function () { return { contas: contas, logins: logins, dias: dias }; },
+    ler: function () { return { contas: contas, logins: logins, dias: dias, perfil: perfil }; },
     aplicar: function (nv) {
       var mudou = false; aplicando = true;
       try {
         if (nv.contas && !igual(nv.contas, contas)) { contas = nv.contas.map(migra); put(KC, contas); mudou = true; }
         if (nv.logins && !igual(nv.logins, logins)) { logins = nv.logins; put(KL, logins); mudou = true; }
         if (nv.dias && !igual(nv.dias, dias)) { dias = nv.dias; put(KD, dias); mudou = true; }
+        if (nv.perfil && !igual(nv.perfil, perfil)) { perfil = nv.perfil; put(KP, perfil); atualizaNuvem(); }
       } finally { aplicando = false; }
       if (mudou) { cache = {}; limparListas(); pedir(); }
     }
